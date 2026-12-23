@@ -1,0 +1,23 @@
+[Unit]
+Description=Rayon Svoi game server
+After=network.target docker.service
+
+[Service]
+WorkingDirectory=/opt/rayon/server
+# Настройки (секреты) лежат в /opt/rayon/.env — права: chmod 600, владелец rayon
+EnvironmentFile=/opt/rayon/.env
+# Production задаём явно и поверх .env: даже если там остался NODE_ENV=development
+# или он пропал, сервер всё равно работает в боевом режиме со всеми проверками.
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/env NODE_ENV=production /usr/bin/node dist/index.js
+Restart=always
+# Код 78 — ошибка конфигурации (см. index.ts): перезапуском не исправить, не крутимся бесконечно
+RestartPreventExitStatus=78
+RestartSec=3
+User=rayon
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

@@ -1,1 +1,17 @@
+# Замените game.example.com на свой домен (A-запись должна указывать на VPS).
+# Caddy сам получит HTTPS-сертификат.
+game.example.com {
+	encode gzip
 
+	# API и WebSocket: /api/* -> сервер игры (префикс /api отрезается)
+	handle_path /api/* {
+		reverse_proxy localhost:3000
+	}
+
+	# Статика клиента (результат `pnpm --filter @rayon/client build`)
+	handle {
+		root * /var/www/rayon
+		try_files {path} /index.html
+		file_server
+	}
+}
