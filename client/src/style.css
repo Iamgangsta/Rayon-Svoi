@@ -512,11 +512,11 @@ table.t th {
 .hud-quest-row b {display:block;font-size:13px;line-height:1.15;}
 .hud-quest-row small {display:block;font-size:12px;color:#d3d9e4;margin-top:3px;}
 .hud-quest-empty {font-size:12px;color:#c5cad4;padding:6px;}
-.hud-prestige {top:12px;right:10px;display:flex;align-items:center;gap:10px;padding:9px 12px;min-width:210px;}
+.hud-prestige {pointer-events:none;top:12px;right:10px;display:flex;align-items:center;gap:10px;padding:9px 12px;min-width:210px;}
 .hud-prestige-icon {font-size:34px;color:#ffc33a;}
 .hud-prestige b,.hud-free b {display:block;font-size:13px;}
 .hud-prestige strong {display:block;font-size:25px;line-height:1.1;}
-.hud-prestige button {margin-left:auto;width:28px;height:28px;border:1px solid #9ca9bf;border-radius:6px;background:#285a91;color:#fff;font-weight:900;}
+.hud-prestige button {pointer-events:auto;margin-left:auto;width:28px;height:28px;border:1px solid #9ca9bf;border-radius:6px;background:#285a91;color:#fff;font-weight:900;}
 .hud-free {left:10px;bottom:12px;display:flex;align-items:center;gap:10px;padding:9px 12px;min-width:205px;}
 .hud-free-icon {font-size:32px;}
 .hud-free strong {display:block;font-size:20px;}
