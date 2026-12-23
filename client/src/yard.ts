@@ -313,7 +313,7 @@ class YardScene extends Phaser.Scene {
   /** Масштаб спрайтов: один на все здания, зависит только от ширины клетки (поэтому ничего не «плывёт» при ресайзе) */
   private get spriteScale() {
     // Картинка здания масштабируется под площадку 2×2 клетки (вместо старой 1×1).
-    return (this.tw * 2) / SPRITE_TILE_W;
+    return (this.tw * 1.86) / SPRITE_TILE_W;
   }
 
   /** Геометрический центр 2×2 footprint; клетка хранится в БД как верхний/задний якорь. */
@@ -469,10 +469,8 @@ class YardScene extends Phaser.Scene {
   /**
    * Сетка двора. ОДНА клетка = ОДИН самостоятельный изометрический ромб.
    * Никакой общей площадки, большой рамки вокруг стартовой зоны и двойных контуров:
-   *  - у каждой клетки своя плитка и своя лёгкая подсветка;
-   *  - тонкие линии сетки рисуются по одному разу на каждое ребро (общее ребро двух клеток — одна линия);
-   *  - состояние клетки видно по плитке и значку: открытая — светлая подсветка, доступная к покупке —
-   *    золотистая подсветка и замок, закрытая — затемнённая плитка и маленький замок.
+   *  - вся площадка открыта для строительства;
+   *  - тонкие линии помогают ориентировать здания, но не обозначают покупаемые участки.
    */
   private styleOf(cell: number) {
     const kind: 'open' | 'buyable' | 'locked' | 'excluded' = this.openSet.has(cell)
@@ -491,7 +489,7 @@ class YardScene extends Phaser.Scene {
       /** золотистая подсветка: только у клеток, доступных к покупке */
       highlight: kind === 'buyable' && !occupied,
       /** аккуратный контур у свободной открытой клетки */
-      contour: kind === 'open' && !occupied,
+      contour: false,
     };
   }
 
@@ -518,14 +516,14 @@ class YardScene extends Phaser.Scene {
         const lv = level(cell);
         // Не рисуем всю будущую территорию чёрными плитками: закрытая земля остаётся частью иллюстрации двора.
         if (lv < 1) continue;
-        if (lv === 2) this.diamond(c, 0.94, 0x7f8b91, 0.16, 0xeee5ce, 0, 0.22, 0.8);
+        if (lv === 2) this.diamond(c, 0.94, 0x7f8b91, 0.07, 0xeee5ce, 0, 0.10, 0.8);
         else this.diamond(c, 0.94, 0xb58a36, 0.13, 0xffd166, 0, 0.28, 0.8);
         if (this.styleOf(cell).contour) this.diamond(c, 0.72, 0xfff4d6, 0.07);
         else if (this.styleOf(cell).highlight) this.diamond(c, 0.72, 0xffc933, 0.12);
       }
     }
     // Тонкая сетка только на открытых и доступных к покупке участках.
-    const edgeStyle = (lv: number): [number, number] => (lv === 2 ? [0xe8dfc9, 0.18] : [0xffd166, 0.2]);
+    const edgeStyle = (lv: number): [number, number] => (lv === 2 ? [0xe8dfc9, 0.10] : [0xffd166, 0.12]);
     const seg = (a: Pt, b: Pt, lv: number) => {
       if (lv < 0) return; // между двумя клетками, не входящими в сетку, линии нет
       const [col, al] = edgeStyle(lv);
@@ -661,14 +659,12 @@ class YardScene extends Phaser.Scene {
 
   // ---------- кадр ----------
   /**
-   * Стартовый кадр: приблизить открытую часть двора и кольцо клеток, доступных к покупке, чтобы здания не были
-   * мелкими на телефоне. Это только начальное положение камеры: пределы щипка (1…2,6) не меняются,
-   * отдалить до всего поля можно как обычно.
+   * Стартовый кадр показывает всю строительную площадку: все клетки доступны сразу, без покупки участков.
    */
   private fitToOpenArea(view: YardView) {
     const unlocked = unlockedCellSet(view.purchasedCells);
     const show = new Set<number>();
-    for (const c of BUILDABLE_CELLS) if (unlocked.has(c) || canBuyCell(c, view.purchasedCells)) show.add(c); // открытые + кольцо «можно купить»
+    for (const c of BUILDABLE_CELLS) if (unlocked.has(c)) show.add(c);
     let minX = Infinity;
     let maxX = -Infinity;
     let minY = Infinity;
@@ -729,9 +725,7 @@ class YardScene extends Phaser.Scene {
       currentPending.set(b.cell, !!b.hasPending);
     }
     this.pendingStates = currentPending;
-    // строительная сетка: клетки на объектах двора (дом, кусты, ограда, лавочки, тренажёры) в неё не входят —
-    // у них нет ни плитки, ни замка, ни подсветки. Открытые = стартовый центр + купленные; «можно купить» — закрытые
-    // строительные клетки рядом с открытой (то же правило, что на сервере: canBuyCell)
+    // Единая строительная площадка: все клетки открыты, никаких замков и покупаемых участков.
     const purchased = view?.purchasedCells ?? [];
     const unlocked = unlockedCellSet(purchased);
     const open = (this.openSet = new Set<number>());
