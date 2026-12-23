@@ -3,7 +3,7 @@ services:
     name: rayon-svoi-api
     runtime: node
     plan: free
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @rayon/shared typecheck && pnpm --filter @rayon/server build
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @rayon/shared typecheck && pnpm --filter @rayon/server build
     startCommand: pnpm --filter @rayon/server start
     healthCheckPath: /health
     envVars:
@@ -30,7 +30,7 @@ services:
   - type: web
     name: rayon-svoi-client
     runtime: static
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @rayon/client build
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @rayon/client build
     staticPublishPath: client/dist
     envVars:
       - key: VITE_API_URL
