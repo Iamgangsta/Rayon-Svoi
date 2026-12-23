@@ -55,8 +55,8 @@ async function seedRival() {
   const name = 'Соседи' + id;
   await api('/district', t, { name, emblem: '🐺', color: '#9b59b6' });
   await api('/gang', t, { name: 'Чужие ' + id, emblem: '🔥', motto: 'Мы тут главные' });
-  await api('/buildings/build', t, { cell: 14, type: 'kiosk', operationId: 'seed-' + id + '-1' });
-  await api('/buildings/build', t, { cell: 15, type: 'garage', operationId: 'seed-' + id + '-2' });
+  const built = await api('/buildings/build', t, { cell: 18, type: 'kiosk', operationId: 'seed-' + id + '-1' });
+  if (built.status !== 200) throw new Error(`Не удалось подготовить здание соперника: HTTP ${built.status}`);
   return { name };
 }
 
@@ -84,12 +84,14 @@ async function seedRival() {
       );
 
     await page.goto(APP + '/?dev=1');
+    await page.waitForSelector('.welcome-start', { timeout: 15000 });
+    await page.click('.welcome-start');
     await page.waitForSelector('input', { timeout: 15000 });
     await noHScroll('онбординг (район)');
     await page.fill('input', 'Тестовый' + id);
     await page.click('.picker.colors button >> nth=3');
     await page.click('text=Дальше');
-    await page.waitForSelector('text=Твоя банда');
+    await page.waitForSelector('text=Собери свою банду');
     await page.fill('input >> nth=0', 'Банда' + id);
     await noHScroll('онбординг (банда)');
     await page.click('text=В район!');
@@ -195,7 +197,7 @@ async function seedRival() {
     await page.click('.sheet .close');
     await page.waitForTimeout(300);
     const rb = await page.locator('canvas').boundingBox();
-    // тап по центру плитки (3,3) — там построен гараж/ларёк соперника? клетки 14 и 15 → (2,2) и (2,3)
+    // тап по центру плитки (3,3) — там построен гараж/ларёк соперника? клетка 18 → (2,2)
     const W = rb.width,
       H = rb.height;
     const tw = Math.max(36, Math.min(W / 7.6, ((H - 90) * 2) / 7.6) * 0.98);

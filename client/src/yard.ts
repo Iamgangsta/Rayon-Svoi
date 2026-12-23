@@ -152,7 +152,7 @@ class YardScene extends Phaser.Scene {
   preload() {
     // Визуальный фон двора рисуется CSS-слоем .main; Phaser отвечает только за сетку, здания и эффекты.
     // Восемь отдельных файлов зданий (прозрачный фон), общая точка привязки и масштаб — см. art/buildingSprites.ts
-    const base = `${import.meta.env.BASE_URL}assets/buildings/`;
+    const base = `${import.meta.env.BASE_URL}art/assets/buildings/`;
     for (const [type, art] of Object.entries(BUILDING_SPRITES)) {
       this.load.image(`b_${type}`, base + art.file);
       this.load.image(`b_${type}_l2`, base + art.file.replace('.png', '_l2.png'));
