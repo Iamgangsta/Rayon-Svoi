@@ -847,6 +847,9 @@ input { background:#171b22;border-color:#656d7b; }
 }
 
 
+/* HUD cards are visual overlays; don't let empty text areas block controls below. */
+.hud-player { pointer-events: none; }
+
 /* ===== Задача 46: визуальная посадка зданий в изометрический двор ===== */
 /* Подложки добавляются Phaser Graphics под спрайтами; это не новые здания/клетки. */
 #yard canvas {
