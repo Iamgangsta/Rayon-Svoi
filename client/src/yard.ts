@@ -735,6 +735,7 @@ class YardScene extends Phaser.Scene {
     this.scaf.forEach((sg) => sg.clear());
     this.sprites.forEach((sp) => sp.setVisible(false));
     const now = this.h.now();
+    const byCell = new Map((view?.buildings ?? []).map((b) => [b.cell, b]));
     for (const [cell, startedAt] of this.completionFx) {
       if (this.time.now - startedAt > 1650 || !byCell.has(cell)) this.completionFx.delete(cell);
     }
@@ -743,7 +744,6 @@ class YardScene extends Phaser.Scene {
     }
     // Фон двора теперь отдельный иллюстративный ассет; Phaser рисует поверх него интерактивные клетки и игровые здания.
     const color = view?.color ?? '#3498db';
-    const byCell = new Map(view?.buildings.map((b) => [b.cell, b]));
     // Эффект запускается только при наблюдаемом переходе активного таймера в готовое состояние.
     // Первичная загрузка/перезаход не создаёт ложного «завершения».
     const currentStates = new Map<number, { type: string; level: number; finishAt: string | null }>();
@@ -1009,6 +1009,7 @@ class YardScene extends Phaser.Scene {
         cells.push({ cell: i * N + j, world: w, css: this.worldToCss(w), ...this.styleOf(i * N + j) });
       }
     const now = this.h.now();
+    const byCell = new Map((this.view?.buildings ?? []).map((b) => [b.cell, b]));
     for (const [cell, startedAt] of this.completionFx) {
       if (this.time.now - startedAt > 1650 || !byCell.has(cell)) this.completionFx.delete(cell);
     }
