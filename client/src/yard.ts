@@ -7,6 +7,7 @@ import {
   YARD_BG,
   YARD_GRID,
   canBuyCell,
+  canPlaceBuildingAt,
   buildingFootprintCells,
   isBuildableCell,
   maxLevelOf,
@@ -354,8 +355,10 @@ class YardScene extends Phaser.Scene {
       if (this.hitSprite(b.type, this.buildingCenter(b.cell), px, py)) return b.cell;
     }
     for (const [i, j] of order) {
-      if (!isBuildableCell(i * N + j)) continue; // клетка на объекте двора: нажатие ничего не выбирает
-      if (this.inDiamond(px, py, this.center(i, j))) return i * N + j;
+      const cell = i * N + j;
+      if (!buildingFootprintCells(cell)) continue; // для здания нужен полный footprint 2×2
+      if (!canPlaceBuildingAt(cell, this.view?.purchasedCells ?? [], this.view?.buildings.map((b) => b.cell) ?? [])) continue;
+      if (this.inDiamond(px, py, this.center(i, j))) return cell;
     }
     return null;
   }
