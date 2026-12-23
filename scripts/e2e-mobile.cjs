@@ -91,10 +91,13 @@ async function seedRival() {
     await page.fill('input', 'Тестовый' + id);
     await page.click('.picker.colors button >> nth=3');
     await page.click('text=Дальше');
-    await page.waitForSelector('text=Собери свою банду');
-    await page.fill('input >> nth=0', 'Банда' + id);
-    await noHScroll('онбординг (банда)');
-    await page.click('text=В район!');
+    await page.waitForSelector('.hud-gang-cta', { timeout: 10000 });
+    await noHScroll('двор после создания района');
+    await page.click('.hud-gang-cta');
+    await page.waitForSelector('.hud-modal input', { timeout: 5000 });
+    await page.fill('.hud-modal input >> nth=0', 'Банда' + id);
+    await page.click('.hud-modal .btn >> text=Создать банду');
+    await page.waitForSelector('.hud-modal', { state: 'detached', timeout: 5000 });
     await page.waitForSelector('canvas');
     await page.waitForTimeout(1200);
 
