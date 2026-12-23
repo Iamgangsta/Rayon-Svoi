@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: rayon-svoi-api
+    runtime: node
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @rayon/shared typecheck && pnpm --filter @rayon/server build
+    startCommand: pnpm --filter @rayon/server start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DEV_AUTH
+        value: false
+      - key: PORT
+        value: 10000
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: BOT_TOKEN
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: ADMIN_TG_IDS
+        sync: false
+      - key: INITDATA_MAX_AGE_SEC
+        value: 86400
+      - key: REDIS_URL
+        value: ''
+  - type: web
+    name: rayon-svoi-client
+    runtime: static
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @rayon/client build
+    staticPublishPath: client/dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
