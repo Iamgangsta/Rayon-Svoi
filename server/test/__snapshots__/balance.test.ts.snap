@@ -1,1 +1,389 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`баланс: здания > таблица цен и времени: фиксируем точные значения всех 8 зданий × уровней 1`] = `
+[
+  {
+    "id": "kiosk",
+    "levels": [
+      {
+        "capacity": {
+          "rubles": 400,
+        },
+        "cost": {
+          "materials": 50,
+          "rubles": 100,
+        },
+        "needDistrict": 1,
+        "prestige": 3,
+        "produces": {
+          "rubles": 50,
+        },
+        "time": 30,
+      },
+      {
+        "capacity": {
+          "rubles": 800,
+        },
+        "cost": {
+          "materials": 60,
+          "rubles": 120,
+        },
+        "needDistrict": 2,
+        "prestige": 6,
+        "produces": {
+          "rubles": 100,
+        },
+        "time": 60,
+      },
+      {
+        "capacity": {
+          "rubles": 1200,
+        },
+        "cost": {
+          "materials": 90,
+          "rubles": 180,
+        },
+        "needDistrict": 3,
+        "prestige": 9,
+        "produces": {
+          "rubles": 150,
+        },
+        "time": 90,
+      },
+    ],
+  },
+  {
+    "id": "garage",
+    "levels": [
+      {
+        "capacity": {
+          "materials": 360,
+        },
+        "cost": {
+          "materials": 80,
+          "rubles": 150,
+        },
+        "needDistrict": 1,
+        "prestige": 3,
+        "produces": {
+          "materials": 45,
+        },
+        "time": 60,
+      },
+      {
+        "capacity": {
+          "materials": 720,
+        },
+        "cost": {
+          "materials": 96,
+          "rubles": 180,
+        },
+        "needDistrict": 2,
+        "prestige": 6,
+        "produces": {
+          "materials": 90,
+        },
+        "time": 120,
+      },
+      {
+        "capacity": {
+          "materials": 1080,
+        },
+        "cost": {
+          "materials": 144,
+          "rubles": 270,
+        },
+        "needDistrict": 3,
+        "prestige": 9,
+        "produces": {
+          "materials": 135,
+        },
+        "time": 180,
+      },
+    ],
+  },
+  {
+    "id": "hq",
+    "levels": [
+      {
+        "capacity": {
+          "authority": 60,
+        },
+        "cost": {
+          "materials": 150,
+          "rubles": 250,
+        },
+        "needDistrict": 1,
+        "prestige": 8,
+        "produces": {
+          "authority": 5,
+        },
+        "time": 120,
+      },
+      {
+        "capacity": {
+          "authority": 120,
+        },
+        "cost": {
+          "materials": 180,
+          "rubles": 300,
+        },
+        "needDistrict": 2,
+        "prestige": 16,
+        "produces": {
+          "authority": 10,
+        },
+        "time": 240,
+      },
+      {
+        "capacity": {
+          "authority": 180,
+        },
+        "cost": {
+          "materials": 270,
+          "rubles": 450,
+        },
+        "needDistrict": 3,
+        "prestige": 24,
+        "produces": {
+          "authority": 15,
+        },
+        "time": 360,
+      },
+    ],
+  },
+  {
+    "id": "bench",
+    "levels": [
+      {
+        "capacity": {},
+        "cost": {
+          "materials": 100,
+          "rubles": 80,
+        },
+        "needDistrict": 1,
+        "prestige": 4,
+        "produces": {},
+        "time": 90,
+      },
+      {
+        "capacity": {},
+        "cost": {
+          "materials": 120,
+          "rubles": 96,
+        },
+        "needDistrict": 2,
+        "prestige": 8,
+        "produces": {},
+        "time": 180,
+      },
+    ],
+  },
+  {
+    "id": "sportground",
+    "levels": [
+      {
+        "capacity": {
+          "authority": 96,
+        },
+        "cost": {
+          "materials": 250,
+          "rubles": 200,
+        },
+        "needDistrict": 2,
+        "prestige": 7,
+        "produces": {
+          "authority": 8,
+        },
+        "time": 150,
+      },
+      {
+        "capacity": {
+          "authority": 192,
+        },
+        "cost": {
+          "materials": 300,
+          "rubles": 240,
+        },
+        "needDistrict": 2,
+        "prestige": 14,
+        "produces": {
+          "authority": 16,
+        },
+        "time": 300,
+      },
+      {
+        "capacity": {
+          "authority": 288,
+        },
+        "cost": {
+          "materials": 450,
+          "rubles": 360,
+        },
+        "needDistrict": 3,
+        "prestige": 21,
+        "produces": {
+          "authority": 24,
+        },
+        "time": 450,
+      },
+    ],
+  },
+  {
+    "id": "gym",
+    "levels": [
+      {
+        "capacity": {
+          "authority": 100,
+        },
+        "cost": {
+          "materials": 200,
+          "rubles": 300,
+        },
+        "needDistrict": 2,
+        "prestige": 8,
+        "produces": {
+          "authority": 10,
+        },
+        "time": 180,
+      },
+      {
+        "capacity": {
+          "authority": 200,
+        },
+        "cost": {
+          "materials": 240,
+          "rubles": 360,
+        },
+        "needDistrict": 2,
+        "prestige": 16,
+        "produces": {
+          "authority": 20,
+        },
+        "time": 360,
+      },
+      {
+        "capacity": {
+          "authority": 300,
+        },
+        "cost": {
+          "materials": 360,
+          "rubles": 540,
+        },
+        "needDistrict": 3,
+        "prestige": 24,
+        "produces": {
+          "authority": 30,
+        },
+        "time": 540,
+      },
+    ],
+  },
+  {
+    "id": "market",
+    "levels": [
+      {
+        "capacity": {
+          "rubles": 1760,
+        },
+        "cost": {
+          "materials": 300,
+          "rubles": 600,
+        },
+        "needDistrict": 3,
+        "prestige": 10,
+        "produces": {
+          "rubles": 220,
+        },
+        "time": 300,
+      },
+      {
+        "capacity": {
+          "rubles": 3520,
+        },
+        "cost": {
+          "materials": 360,
+          "rubles": 720,
+        },
+        "needDistrict": 3,
+        "prestige": 20,
+        "produces": {
+          "rubles": 440,
+        },
+        "time": 600,
+      },
+      {
+        "capacity": {
+          "rubles": 5280,
+        },
+        "cost": {
+          "materials": 540,
+          "rubles": 1080,
+        },
+        "needDistrict": 3,
+        "prestige": 30,
+        "produces": {
+          "rubles": 660,
+        },
+        "time": 900,
+      },
+    ],
+  },
+  {
+    "id": "club",
+    "levels": [
+      {
+        "capacity": {
+          "authority": 240,
+          "rubles": 640,
+        },
+        "cost": {
+          "materials": 500,
+          "rubles": 900,
+        },
+        "needDistrict": 4,
+        "prestige": 15,
+        "produces": {
+          "authority": 30,
+          "rubles": 80,
+        },
+        "time": 420,
+      },
+      {
+        "capacity": {
+          "authority": 480,
+          "rubles": 1280,
+        },
+        "cost": {
+          "materials": 600,
+          "rubles": 1080,
+        },
+        "needDistrict": 4,
+        "prestige": 30,
+        "produces": {
+          "authority": 60,
+          "rubles": 160,
+        },
+        "time": 840,
+      },
+      {
+        "capacity": {
+          "authority": 720,
+          "rubles": 1920,
+        },
+        "cost": {
+          "materials": 900,
+          "rubles": 1620,
+        },
+        "needDistrict": 4,
+        "prestige": 45,
+        "produces": {
+          "authority": 90,
+          "rubles": 240,
+        },
+        "time": 1260,
+      },
+    ],
+  },
+]
+`;
