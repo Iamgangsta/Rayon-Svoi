@@ -512,7 +512,23 @@ function tutorialGo() {
   closeSheet(false);
   if (def.kind === 'build') {
     const busy = new Set(d.buildings.map((b) => b.cell));
-    const cell = BUILDABLE_CELLS.find((c) => isBuildableCell(c) && canPlaceBuildingAt(c, d.purchasedCells, [...busy])); // первое свободное место под footprint 2×2
+    const candidates = BUILDABLE_CELLS.filter((c) =>
+      isBuildableCell(c) && canPlaceBuildingAt(c, d.purchasedCells, [...busy]),
+    );
+    // Авторазмещение не ставит новые здания вплотную: выбираем точку,
+    // максимально удалённую от уже построенных. Первое здание — ближе к центру двора.
+    const center = (LIMITS.GRID_SIZE - 1) / 2;
+    const spreadScore = (cell: number) => {
+      const row = Math.floor(cell / LIMITS.GRID_SIZE);
+      const col = cell % LIMITS.GRID_SIZE;
+      if (!d.buildings.length) return -((row + 0.5 - center) ** 2 + (col + 0.5 - center) ** 2);
+      return Math.min(...d.buildings.map((b) => {
+        const br = Math.floor(b.cell / LIMITS.GRID_SIZE);
+        const bc = b.cell % LIMITS.GRID_SIZE;
+        return (row - br) ** 2 + (col - bc) ** 2;
+      }));
+    };
+    const cell = candidates.sort((a, b) => spreadScore(b) - spreadScore(a))[0];
     if (cell === undefined) {
       toast('На площадке пока нет свободного места для здания.');
       return;

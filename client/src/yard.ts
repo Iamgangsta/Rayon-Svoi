@@ -229,11 +229,9 @@ class YardScene extends Phaser.Scene {
     this.offX = Phaser.Math.Clamp(this.offX, -mx, mx);
     this.offY = Phaser.Math.Clamp(this.offY, -my, my);
     cam.setZoom(this.dpr * this.fit * this.uz);
-    // scroll отсчитывается от центра обзора: центр камеры в мире = центр фона + смещение
-    cam.setScroll(
-      YARD_BG.width / 2 + this.offX - this.scale.width / 2,
-      YARD_BG.height / 2 + this.offY - this.scale.height / 2,
-    );
+    // Центрируем камеру с учётом zoom. setScroll(width/2) ошибочно сдвигал
+    // мир при DPR/cover и создавал ощущение, что сетка «уезжает» относительно фона.
+    cam.centerOn(YARD_BG.width / 2 + this.offX, YARD_BG.height / 2 + this.offY);
   }
 
   private setupGestures() {
@@ -241,12 +239,16 @@ class YardScene extends Phaser.Scene {
     let downX = 0;
     let downY = 0;
     let moved = false;
+    let downOnBuilding = false;
     let pinching = false;
     let lastDist = 0;
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       downX = p.x;
       downY = p.y;
       moved = false;
+      downOnBuilding = (this.view?.buildings ?? []).some((b) =>
+        this.hitSprite(b.type, this.buildingCenter(b.cell), p.worldX, p.worldY),
+      );
     });
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       const p1 = this.input.pointer1;
@@ -265,8 +267,12 @@ class YardScene extends Phaser.Scene {
       pinching = false;
       lastDist = 0;
       if (!p.isDown) return;
-      if (!moved && Phaser.Math.Distance.Between(p.x, p.y, downX, downY) < 10 * this.dpr) return;
+      const distance = Phaser.Math.Distance.Between(p.x, p.y, downX, downY);
+      if (!moved && distance < 14 * this.dpr) return;
       moved = true;
+      // Одним пальцем, начавшим движение на здании, не таскаем весь двор:
+      // так обычное нажатие/свайп по зданию не выглядит как перемещение объекта.
+      if (downOnBuilding) return;
       this.offX -= (p.x - p.prevPosition.x) / (this.dpr * this.fit * this.uz);
       this.offY -= (p.y - p.prevPosition.y) / (this.dpr * this.fit * this.uz);
       this.applyCamera();
@@ -314,7 +320,7 @@ class YardScene extends Phaser.Scene {
   /** Масштаб спрайтов: один на все здания, зависит только от ширины клетки (поэтому ничего не «плывёт» при ресайзе) */
   private get spriteScale() {
     // Картинка здания масштабируется под площадку 2×2 клетки (вместо старой 1×1).
-    return (this.tw * 1.86) / SPRITE_TILE_W;
+    return (this.tw * 1.68) / SPRITE_TILE_W;
   }
 
   /** Геометрический центр 2×2 footprint; клетка хранится в БД как верхний/задний якорь. */
