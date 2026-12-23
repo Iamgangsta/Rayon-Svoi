@@ -875,3 +875,32 @@ input { background:#171b22;border-color:#656d7b; }
   background: #ffffff12;
   transform: scale(.985);
 }
+
+
+/* Visual refresh 2026-12: let the illustrated district breathe on phones. */
+#yard canvas { image-rendering: auto; }
+.collect-all {
+  width:auto !important;
+  height:auto !important;
+  min-height:34px !important;
+  max-width:118px;
+  padding:6px 10px !important;
+  border:1px solid #f4c35b !important;
+  border-radius:999px !important;
+  background:linear-gradient(180deg,#f8c85b,#d98b19) !important;
+  color:#241708 !important;
+  font-size:11px !important;
+  line-height:1.15;
+  white-space:nowrap;
+  box-shadow:0 3px 10px #0008, inset 0 1px #fff8 !important;
+}
+@media (max-width:600px) {
+  .hud-player { width:46% !important; min-width:0; }
+  .hud-player-info b { font-size:10px !important; }
+  .hud-prestige { width:46%; box-sizing:border-box; }
+  .hud-prestige-info { overflow:hidden; }
+  .hud-prestige small { white-space:normal; }
+  .hud-quests.tutorial { width:min(230px,58%) !important; }
+  .yardtitle { top:76px; left:7px; font-size:11px; }
+  .collect-all { bottom:74px !important; right:7px !important; }
+}
