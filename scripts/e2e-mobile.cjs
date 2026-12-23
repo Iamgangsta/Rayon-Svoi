@@ -154,6 +154,11 @@ async function seedRival() {
     await page.click('.sheet .opt >> nth=0 >> text=Построить');
     await page.waitForTimeout(1200);
     await shot('3-constructing');
+    // На первом устройстве фиксируем готовое здание, а не только таймер стройки.
+    if (d.name === 'iPhone SE') {
+      await page.waitForTimeout(31000);
+      await shot('4-kiosk-complete');
+    }
     ok(
       (await page.locator('.topbar .res >> nth=0').innerText()).includes('400'),
       'ресурсы списаны (500 → 400)',
@@ -177,7 +182,7 @@ async function seedRival() {
     await page.press('.chat input', 'Enter');
     await page.waitForSelector('.msg:has-text("привет с")', { timeout: 5000 });
     ok(true, 'чат: сообщение отправлено и получено');
-    await shot('4-chat');
+    await shot('5-chat');
 
     // соперник
     await page.click('.nav button >> nth=1');
@@ -196,7 +201,7 @@ async function seedRival() {
       (await page.locator('.sheet').innerText()).includes('Мы тут главные'),
       'экран соперника: девиз банды',
     );
-    await shot('5-rival-info');
+    await shot('6-rival-info');
     await page.click('.sheet .close');
     await page.waitForTimeout(300);
     const rb = await page.locator('canvas').boundingBox();
@@ -215,13 +220,13 @@ async function seedRival() {
       !(await page.locator('.sheet .btn').count()),
       'у чужого здания нет кнопок действий (только просмотр)',
     );
-    await shot('6-rival-building');
+    await shot('7-rival-building');
     await page.click('.rivalbar >> text=Назад');
     await page.waitForSelector('.lb');
     ok(true, 'возврат из просмотра соперника');
 
     await page.click('.nav button >> nth=4');
-    await shot('7-profile');
+    await shot('8-profile');
     ok(
       errors.length === 0,
       'нет ошибок в консоли' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''),
