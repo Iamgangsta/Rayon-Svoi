@@ -405,7 +405,7 @@ function renderShell() {
   yardEl = h('div', { id: 'yard' });
   viewEl = h('div', { class: 'view hidden' });
   yardTitle = h('div', { class: 'yardtitle' });
-  collectAllBtn = h('button', { class: 'btn collect-all', onclick: () => void doCollectAll() }, 'Собрать всё') as HTMLButtonElement;
+  collectAllBtn = h('button', { class: 'btn collect-all', title: 'Собрать все накопленные ресурсы', 'aria-label': 'Собрать все накопленные ресурсы', onclick: () => void doCollectAll() }, 'Собрать всё') as HTMLButtonElement;
   const playerPanel = h('section', { class: 'hud-player', id: 'hud-player' });
   const questPanel = h('section', { class: 'hud-quests', id: 'hud-quests' });
   const prestigePanel = h('section', { class: 'hud-prestige', id: 'hud-prestige' });
@@ -624,7 +624,7 @@ function updateProductionUi() {
     collectAllBtn.textContent = any ? `Собрать всё: ${costText(total)}` : 'Собрать всё';
     const anyFull = (state.district?.buildings ?? []).some((b) => (calcFill(b) ?? 0) >= 1);
     collectAllBtn.classList.toggle('alert', anyFull);
-    collectAllBtn.classList.toggle('hidden', tab !== 'yard' || !!rival || !state.district);
+    collectAllBtn.classList.toggle('hidden', tab !== 'yard' || !!rival || !state.district || !any);
   }
 }
 

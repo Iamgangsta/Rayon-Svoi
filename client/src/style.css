@@ -1015,3 +1015,55 @@ input { background:#171b22;border-color:#656d7b; }
   .nav { gap:3px;padding:4px 4px calc(4px + env(safe-area-inset-bottom)); }
   .nav button { border-radius:9px;font-size:9px; }
 }
+
+
+/* Compact mobile yard HUD: keep the courtyard and building plots visible. */
+@media (max-width: 600px) {
+  .hud-player {
+    top: 6px; left: 6px; width: min(178px, 44%) !important;
+    min-height: 44px; padding: 4px 6px; gap: 5px;
+    border-width: 1px; border-radius: 9px;
+  }
+  .hud-avatar { flex: 0 0 30px; height: 34px; font-size: 20px; border-width: 1px; }
+  .hud-player-info { gap: 2px; }
+  .hud-player-info b { font-size: 9px !important; }
+  .hud-player-info span { font-size: 9px !important; }
+  .hud-xp { height: 5px; border-width: 1px; }
+  .hud-xp small { display: none; }
+
+  .hud-quests { top: 55px; left: 6px; width: min(178px, 44%) !important; padding: 5px 7px; border-width: 1px; border-radius: 9px; }
+  .hud-quests.tutorial { width: min(178px, 44%) !important; padding: 5px 7px; gap: 3px; }
+  .tut-step { font-size: 8px; }
+  .tut-title { font-size: 11px; line-height: 1.1; }
+  .tut-hint { display: none; }
+  .tut-bar { gap: 2px; margin: 1px 0; }
+  .tut-bar i { height: 3px; }
+  .tut-go { align-self: flex-start; min-height: 27px; margin-top: 1px; padding: 4px 8px; font-size: 10px; }
+
+  .hud-prestige { top: 6px; right: 6px; width: min(154px, 40%); min-width: 0; box-sizing: border-box; padding: 4px 6px; gap: 4px; border-width: 1px; border-radius: 9px; }
+  .hud-prestige-icon { font-size: 18px; }
+  .hud-prestige b { font-size: 8px; }
+  .hud-prestige strong { font-size: 14px; }
+  .hud-prestige small { display: none; }
+  .hud-district-progress { height: 3px; margin-top: 2px; }
+  .hud-prestige button { width: 19px; height: 19px; padding: 0; font-size: 10px; }
+
+  .hud-free { left: 6px; bottom: 5px; min-width: 0; padding: 4px 6px; gap: 4px; border-width: 1px; border-radius: 8px; }
+  .hud-free-icon { font-size: 16px; }
+  .hud-free b { font-size: 8px; }
+  .hud-free strong { font-size: 12px; }
+
+  .hud-gang-cta { right: 6px; bottom: 5px; width: min(148px, 40%); min-height: 36px; padding: 4px 6px; gap: 4px; border-width: 1px; border-radius: 8px; }
+  .hud-gang-people { font-size: 16px; }
+  .hud-gang-cta b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9px; }
+  .hud-gang-arrow { font-size: 13px; }
+
+  .collect-all {
+    top: 53px !important; right: 6px !important; bottom: auto !important;
+    width: 32px !important; height: 32px !important; min-height: 32px !important;
+    max-width: 32px !important; padding: 0 !important;
+    display: grid; place-items: center;
+    border-radius: 50% !important; font-size: 0 !important;
+  }
+  .collect-all::after { content: '⇩'; font-size: 19px; line-height: 1; }
+}
