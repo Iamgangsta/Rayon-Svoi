@@ -68,10 +68,8 @@ export function districtLevelFromPrestige(prestige: number): number {
   return lvl;
 }
 
-// ---------- Двор: клетки и их покупка ----------
-// Поле GRID_SIZE x GRID_SIZE. Центральный квадрат START_SIDE x START_SIDE открыт всегда.
-// Все клетки строительные: чистый фон двора не содержит декоративных препятствий.
-// Открытые клетки хранятся на сервере; уровень района клетки больше не открывает.
+// ---------- Двор: единая строительная площадка ----------
+// Все клетки двора доступны сразу: игрок строит здания без покупки отдельных участков.
 export const START_SIDE = 4;
 export const CELL_PRICE_BASE = 150; // цена первой купленной клетки, ₽
 export const CELL_PRICE_STEP = 50; // каждая следующая дороже на столько, ₽
@@ -111,11 +109,11 @@ export function excludedCellReason(_cell: number): string | undefined {
   return undefined;
 }
 
-export function unlockedCellSet(purchased: readonly number[]): Set<number> {
-  return new Set<number>([...START_CELLS, ...purchased.filter(isValidCell)]);
+export function unlockedCellSet(_purchased: readonly number[]): Set<number> {
+  return new Set<number>(BUILDABLE_CELLS);
 }
-export function cellUnlocked(cell: number, purchased: readonly number[]): boolean {
-  return isValidCell(cell) && (isStartCell(cell) || purchased.includes(cell));
+export function cellUnlocked(cell: number, _purchased: readonly number[]): boolean {
+  return isBuildableCell(cell);
 }
 /** Соседи по стороне (вверх, вниз, влево, вправо) внутри поля */
 export function cellNeighbors(cell: number): number[] {
@@ -129,12 +127,9 @@ export function cellNeighbors(cell: number): number[] {
   if (j < n - 1) out.push(cellIndex(i, j + 1));
   return out;
 }
-/** Можно ли купить клетку: она строительная, закрыта и граничит с открытой */
-export function canBuyCell(cell: number, purchased: readonly number[]): boolean {
-  if (!isBuildableCell(cell)) return false;
-  const open = unlockedCellSet(purchased);
-  if (open.has(cell)) return false;
-  return cellNeighbors(cell).some((c) => open.has(c));
+/** Покупки участков в текущей модели нет: вся площадка открыта сразу. */
+export function canBuyCell(_cell: number, _purchased: readonly number[]): boolean {
+  return false;
 }
 /** Можно ли строить на клетке: она строительная и уже открыта */
 export function cellBuildable(cell: number, purchased: readonly number[]): boolean {
@@ -149,20 +144,12 @@ export function buildingFootprintCells(cell: number): number[] | null {
   return [cellIndex(row, col), cellIndex(row, col + 1), cellIndex(row + 1, col), cellIndex(row + 1, col + 1)];
 }
 
-/** 1 клетка свободного зазора вокруг 2×2 footprint; зона не выходит за край поля. */
+/** Зона здания совпадает с footprint 2×2: соседние здания можно ставить рядом, без пустой клетки между ними. */
 export function buildingClearanceCells(cell: number): number[] | null {
-  const footprint = buildingFootprintCells(cell);
-  if (!footprint) return null;
-  const row = cellRow(cell);
-  const col = cellCol(cell);
-  const out: number[] = [];
-  for (let r = Math.max(0, row - 1); r <= Math.min(LIMITS.GRID_SIZE - 1, row + 2); r++)
-    for (let c = Math.max(0, col - 1); c <= Math.min(LIMITS.GRID_SIZE - 1, col + 2); c++)
-      out.push(cellIndex(r, c));
-  return out;
+  return buildingFootprintCells(cell);
 }
 
-/** Проверка размещения: все 4 клетки открыты/строительные, а зоны зданий с 1-клеточным зазором не пересекаются. */
+/** Проверка размещения: footprint 2×2 находится в пределах площадки и не пересекается с другими зданиями. */
 export function canPlaceBuildingAt(cell: number, purchased: readonly number[], existingAnchors: readonly number[]): boolean {
   const footprint = buildingFootprintCells(cell);
   const clearance = buildingClearanceCells(cell);
