@@ -518,17 +518,16 @@ class YardScene extends Phaser.Scene {
         const cell = i * N + j;
         const c = this.center(i, j);
         const lv = level(cell);
-        if (lv < 0) continue;
-        if (lv === 2) this.diamond(c, 1, 0x3a3e49, 0.5); // открытая: серая плитка, хорошо видна на фоне двора
-        else if (lv === 1) this.diamond(c, 1, 0x2c2614, 0.46);
-        else this.diamond(c, 1, 0x07090d, 0.55); // закрытая: затемнённая
-        if (this.styleOf(cell).contour) this.diamond(c, 0.68, 0xfff4d6, 0.14); // лёгкая индивидуальная подсветка
-        else if (this.styleOf(cell).highlight) this.diamond(c, 0.68, 0xffc933, 0.24); // золотистая подсветка именно этой клетки
+        // Не рисуем всю будущую территорию чёрными плитками: закрытая земля остаётся частью иллюстрации двора.
+        if (lv < 1) continue;
+        if (lv === 2) this.diamond(c, 0.94, 0x7f8b91, 0.16, 0xeee5ce, 0, 0.22, 0.8);
+        else this.diamond(c, 0.94, 0xb58a36, 0.13, 0xffd166, 0, 0.28, 0.8);
+        if (this.styleOf(cell).contour) this.diamond(c, 0.72, 0xfff4d6, 0.07);
+        else if (this.styleOf(cell).highlight) this.diamond(c, 0.72, 0xffc933, 0.12);
       }
     }
-    // 3) линии сетки: каждое ребро — один раз; цвет и плотность по более «открытой» из двух соседних клеток
-    // золотых линий нет: золото живёт только внутри клетки, поэтому доступные клетки не складываются в рамку
-    const edgeStyle = (lv: number): [number, number] => (lv === 2 ? [0xf1ead2, 0.6] : [0xa9aebd, 0.3]);
+    // Тонкая сетка только на открытых и доступных к покупке участках.
+    const edgeStyle = (lv: number): [number, number] => (lv === 2 ? [0xe8dfc9, 0.18] : [0xffd166, 0.2]);
     const seg = (a: Pt, b: Pt, lv: number) => {
       if (lv < 0) return; // между двумя клетками, не входящими в сетку, линии нет
       const [col, al] = edgeStyle(lv);
@@ -549,42 +548,10 @@ class YardScene extends Phaser.Scene {
         if (j === N - 1) seg(bottom, left, lv);
       }
     }
-    // 3.5) визуальная стадия развития района.
-    // По мере роста уровня район получает более широкую рамку планируемой территории:
-    // уровень 1 — центральные 4×4, уровень 2 — 6×6, уровень 3+ — весь двор 8×8.
-    // Это декоративная граница развития, а не разблокировка клеток: доступ к стройке
-    // по-прежнему определяется серверным списком купленных участков.
-    const districtLevel = Math.max(1, Math.min(5, this.view?.districtLevel ?? 1));
-    const stageSide = districtLevel >= 3 ? 8 : districtLevel >= 2 ? 6 : 4;
-    const stageStart = Math.floor((N - stageSide) / 2);
-    const stageEnd = stageStart + stageSide - 1;
-    const stageCells = [
-      [stageStart, stageStart],
-      [stageStart, stageEnd],
-      [stageEnd, stageEnd],
-      [stageEnd, stageStart],
-    ].map(([r, c]) => this.center(r, c));
-    const stageCorners: Pt[] = [
-      { x: stageCells[0].x, y: stageCells[0].y - th / 2 },
-      { x: stageCells[1].x + tw / 2, y: stageCells[1].y },
-      { x: stageCells[2].x, y: stageCells[2].y + th / 2 },
-      { x: stageCells[3].x - tw / 2, y: stageCells[3].y },
-    ];
-    g.lineStyle(districtLevel >= 3 ? 3 : 2, 0xffc13b, districtLevel >= 3 ? 0.5 : 0.28);
-    g.strokePoints(stageCorners as Phaser.Types.Math.Vector2Like[], true);
+    // Территория района визуально расширяется самими постройками и открытыми участками,
+    // без большой декоративной рамки поверх игрового мира.
 
-    // 4) замки: только закрытые строительные клетки (у занятых и исключённых замка нет)
-    for (let i = 0; i < N; i++) {
-      for (let j = 0; j < N; j++) {
-        const cell = i * N + j;
-        if (this.selected === cell) continue; // у выбранной клетки вместо замка — подпись с ценой
-        const st = this.styleOf(cell);
-        if (!st.lock) continue;
-        const c = this.center(i, j);
-        if (st.kind === 'buyable') this.drawPadlock(c, 1, 1);
-        else this.drawPadlock(c, 0.55, 0.78, true); // закрытая: маленький серый замок
-      }
-    }
+    // Закрытые участки не загромождаем замками — они остаются частью фонового мира.
     // 5) выбранная клетка: её собственные четыре ребра золотом (поверх зданий, чтобы было видно всегда)
     if (this.selected !== null && this.selected >= 0) {
       const [top, right, bottom, left] = corners(this.center(Math.floor(this.selected / N), this.selected % N));
