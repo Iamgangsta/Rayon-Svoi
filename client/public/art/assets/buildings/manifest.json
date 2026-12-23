@@ -1,0 +1,97 @@
+{
+  "tile": {
+    "width": 192,
+    "height": 96
+  },
+  "canvas": {
+    "width": 288,
+    "height": 360
+  },
+  "anchor": {
+    "x": 144,
+    "y": 282
+  },
+  "light": "сверху справа",
+  "sprites": {
+    "kiosk": {
+      "file": "kiosk.png",
+      "bounds": {
+        "x0": 84,
+        "y0": 142,
+        "x1": 220,
+        "y1": 324
+      },
+      "top": 142
+    },
+    "garage": {
+      "file": "garage.png",
+      "bounds": {
+        "x0": 72,
+        "y0": 160,
+        "x1": 230,
+        "y1": 336
+      },
+      "top": 160
+    },
+    "hq": {
+      "file": "hq.png",
+      "bounds": {
+        "x0": 74,
+        "y0": 73,
+        "x1": 219,
+        "y1": 320
+      },
+      "top": 73
+    },
+    "bench": {
+      "file": "bench.png",
+      "bounds": {
+        "x0": 92,
+        "y0": 203,
+        "x1": 220,
+        "y1": 326
+      },
+      "top": 203
+    },
+    "sportground": {
+      "file": "sportground.png",
+      "bounds": {
+        "x0": 53,
+        "y0": 176,
+        "x1": 235,
+        "y1": 329
+      },
+      "top": 176
+    },
+    "gym": {
+      "file": "gym.png",
+      "bounds": {
+        "x0": 82,
+        "y0": 179,
+        "x1": 233,
+        "y1": 325
+      },
+      "top": 179
+    },
+    "market": {
+      "file": "market.png",
+      "bounds": {
+        "x0": 54,
+        "y0": 167,
+        "x1": 239,
+        "y1": 327
+      },
+      "top": 167
+    },
+    "club": {
+      "file": "club.png",
+      "bounds": {
+        "x0": 76,
+        "y0": 138,
+        "x1": 215,
+        "y1": 328
+      },
+      "top": 138
+    }
+  }
+}
