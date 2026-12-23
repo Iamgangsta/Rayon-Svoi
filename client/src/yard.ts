@@ -150,9 +150,8 @@ class YardScene extends Phaser.Scene {
   }
 
   preload() {
-    // восемь отдельных файлов зданий (прозрачный фон), общая точка привязки и масштаб — см. art/buildingSprites.ts
-    // фон двора — часть сцены: сетка стоит в его координатах и двигается вместе с ним
-    this.load.image('yard_bg', `${import.meta.env.BASE_URL}assets/courtyard-background.png`);
+    // Визуальный фон двора рисуется CSS-слоем .main; Phaser отвечает только за сетку, здания и эффекты.
+    // Восемь отдельных файлов зданий (прозрачный фон), общая точка привязки и масштаб — см. art/buildingSprites.ts
     const base = `${import.meta.env.BASE_URL}assets/buildings/`;
     for (const [type, art] of Object.entries(BUILDING_SPRITES)) {
       this.load.image(`b_${type}`, base + art.file);
@@ -162,7 +161,6 @@ class YardScene extends Phaser.Scene {
   }
 
   create() {
-    if (this.textures.exists('yard_bg')) this.add.image(0, 0, 'yard_bg').setOrigin(0, 0).setDepth(-100);
     this.gfx = this.add.graphics();
     this.ambient = this.add.graphics().setDepth(25);
     this.fx = this.add.graphics().setDepth(DEPTH_FX);
