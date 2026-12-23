@@ -4,6 +4,7 @@ import { pool, migrate } from './db';
 import { env } from './env';
 import { productionProblems } from './config-check';
 import { closeRedis, initRedis } from './ratelimit';
+import { configureBotMenu } from './bot-menu';
 
 async function main() {
   const cfgErrors = [...validateBuildingConfig(), ...validateProductionConfig()];
@@ -27,6 +28,11 @@ async function main() {
   initRedis(env.REDIS_URL);
   const app = await buildApp();
   await app.listen({ port: env.PORT, host: '0.0.0.0' });
+
+  // Do not block game startup if Telegram's menu-button API is temporarily unavailable.
+  void configureBotMenu(env.BOT_TOKEN).catch((error) => {
+    app.log.error({ err: error }, 'Не удалось настроить кнопку запуска Mini App в Telegram');
+  });
 
   const stop = async () => {
     await app.close();
