@@ -1,0 +1,877 @@
+:root {
+  --bg: #14161c;
+  --panel: #1d2029;
+  --panel2: #262a36;
+  --line: #333948;
+  --text: #eef0f5;
+  --muted: #8d94a8;
+  --accent: #ffb703;
+  --ok: #2ecc71;
+  --bad: #e74c3c;
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  overscroll-behavior: none;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  font-size: 15px;
+}
+#app {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.splash {
+  margin: auto;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.splash small {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 400;
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+}
+input {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 12px;
+  width: 100%;
+  outline: none;
+}
+input:focus {
+  border-color: var(--accent);
+}
+.btn {
+  background: var(--accent);
+  color: #1a1a1a;
+  font-weight: 700;
+  padding: 11px 16px;
+  border-radius: 10px;
+}
+.btn.secondary {
+  background: var(--panel2);
+  color: var(--text);
+}
+.btn.danger {
+  background: var(--bad);
+  color: #fff;
+}
+.btn.small {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.row.wrap {
+  flex-wrap: wrap;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: 13px;
+}
+
+/* верхняя панель ресурсов */
+.topbar {
+  display: flex;
+  gap: 6px;
+  padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.res {
+  flex: 1;
+  background: var(--panel2);
+  border-radius: 10px;
+  padding: 6px 8px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.res small {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* основная область */
+.main {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+.view {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: 14px 12px 20px;
+}
+#yard {
+  position: absolute;
+  inset: 0;
+}
+#yard canvas {
+  display: block;
+}
+.hidden {
+  display: none !important;
+}
+
+/* нижняя навигация */
+.nav {
+  display: flex;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.nav button {
+  flex: 1;
+  background: none;
+  padding: 8px 2px 7px;
+  color: var(--muted);
+  font-size: 11px;
+  position: relative;
+}
+.nav button span {
+  display: block;
+  font-size: 20px;
+  line-height: 1.2;
+}
+.nav button.active {
+  color: var(--accent);
+}
+.nav .dot {
+  position: absolute;
+  top: 4px;
+  right: 22%;
+  width: 9px;
+  height: 9px;
+  background: var(--bad);
+  border-radius: 50%;
+}
+
+/* карточки */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+}
+h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.big-emblem {
+  font-size: 44px;
+  line-height: 1;
+}
+.bar {
+  height: 8px;
+  background: var(--panel2);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.bar > i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+/* панель клетки */
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  border-radius: 16px 16px 0 0;
+  padding: 12px;
+  max-height: 62%;
+  overflow-y: auto;
+  box-shadow: 0 -8px 24px #0008;
+  z-index: 20; /* выше HUD-плашек (z-index 8), иначе они закрывают кнопки панели */
+}
+.sheet .close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  background: none;
+  font-size: 20px;
+  color: var(--muted);
+}
+.opt {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--panel2);
+  margin-bottom: 6px;
+}
+.opt .ic {
+  font-size: 28px;
+}
+.opt.locked {
+  opacity: 0.5;
+}
+
+/* выбор эмблем и цветов */
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 12px;
+}
+.picker button {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--panel2);
+  font-size: 24px;
+  border: 2px solid transparent;
+}
+.picker button.sel {
+  border-color: var(--accent);
+}
+.picker.colors button {
+  border-radius: 50%;
+}
+label.f {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 8px 0 4px;
+}
+.err {
+  color: var(--bad);
+  font-size: 13px;
+  min-height: 18px;
+  margin-top: 6px;
+}
+.onb {
+  max-width: 460px;
+  margin: 0 auto;
+  padding-top: 6px;
+}
+
+/* рейтинг */
+.lb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+.lb:nth-child(odd) {
+  background: var(--panel);
+}
+.lb.me {
+  background: #3a3220 !important;
+  outline: 1px solid var(--accent);
+}
+.lb .rk {
+  width: 28px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--muted);
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.tabs button {
+  flex: 1;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--panel2);
+  color: var(--muted);
+  font-weight: 600;
+}
+.tabs button.active {
+  background: var(--accent);
+  color: #1a1a1a;
+}
+
+/* чат */
+.chat {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.chat .msgs {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+.msg {
+  margin-bottom: 8px;
+}
+.msg b {
+  color: var(--accent);
+}
+.msg .t {
+  color: var(--muted);
+  font-size: 11px;
+  margin-left: 6px;
+}
+.msg .x {
+  word-break: break-word;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  top: calc(60px + env(safe-area-inset-top));
+  transform: translateX(-50%);
+  background: #000d;
+  border: 1px solid var(--line);
+  padding: 10px 16px;
+  border-radius: 12px;
+  z-index: 100;
+  max-width: 90%;
+  text-align: center;
+}
+.toast.bad {
+  border-color: var(--bad);
+}
+.toast.ok {
+  border-color: var(--ok);
+}
+.ach {
+  display: inline-block;
+  padding: 6px 10px;
+  margin: 0 6px 6px 0;
+  border-radius: 10px;
+  background: var(--panel2);
+  font-size: 13px;
+}
+.ach.off {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+table.t {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+table.t td,
+table.t th {
+  padding: 4px 6px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+/* просмотр соперника */
+.rivalbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  background: #1d2029e6;
+  border-bottom: 1px solid var(--line);
+  z-index: 6;
+}
+.rivalbar .grow {
+  text-align: center;
+}
+
+#yard.ghost {
+  visibility: hidden;
+  pointer-events: none;
+}
+/* крупные цели для пальца */
+.btn {
+  min-height: 42px;
+}
+.btn.small {
+  min-height: 38px;
+  padding: 8px 12px;
+}
+.picker button {
+  width: 46px;
+  height: 46px;
+}
+.tabs button {
+  min-height: 42px;
+}
+
+.yardtitle {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  z-index: 4;
+  background: #000000a0;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+/* кнопка «Собрать всё» на экране района */
+.collect-all {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  z-index: 5;
+  padding: 8px 12px;
+  font-size: 13px;
+  box-shadow: 0 2px 8px #0008;
+}
+.collect-all.alert {
+  background: var(--bad);
+}
+.collect-all:disabled {
+  opacity: 0.55;
+}
+
+
+/* ===== Новый HUD главного двора: композиция по утверждённому референсу ===== */
+:root { --hud-metal:#202431; --hud-edge:#9ba5b8; --hud-gold:#ffb21c; }
+.topbar {
+  position: relative; z-index: 12; align-items:center; gap:8px; padding:8px 10px;
+  background:linear-gradient(180deg,#111722f2,#252a38f5); border-bottom:2px solid #788397;
+}
+.res { display:flex; align-items:center; justify-content:center; gap:7px; min-width:0; padding:6px 8px;
+  border:2px solid #667185; border-radius:10px; background:linear-gradient(145deg,#353d4d,#111722);
+  box-shadow:inset 0 1px #ffffff30,0 2px 4px #0009; font-size:clamp(14px,2vw,23px); color:#fff; }
+.res small { display:none; }
+.res-icon { font-size:clamp(18px,2.2vw,27px); }
+.res-plus { flex:0 0 30px; width:30px;height:30px;border-radius:6px;background:linear-gradient(#ffca4d,#e17a05);color:#241507;font-weight:1000;font-size:24px;line-height:1;box-shadow:0 2px #8d4800; }
+.hud-quick-actions { display:flex; gap:6px; margin-left:auto; }
+.hud-quick-actions button { width:42px;height:42px;border:2px solid #778399;border-radius:9px;background:linear-gradient(145deg,#303747,#10141e);font-size:23px;box-shadow:inset 0 1px #fff3,0 2px 4px #0009; }
+.main { background:#242b2d url('/assets/courtyard-background.png') center center / cover no-repeat; }
+#yard { z-index:1; }
+#yard canvas { position:relative; z-index:1; }
+.hud-player,.hud-quests,.hud-prestige,.hud-free,.hud-gang-cta {
+  position:absolute; z-index:8; color:#f5f5f7; border:2px solid #8994a8; border-radius:12px;
+  background:linear-gradient(145deg,#303747f2,#111621f4); box-shadow:inset 0 1px #ffffff35,0 4px 12px #000a;
+}
+.hud-player { top:10px;left:10px;width:min(340px,36%);min-height:82px;display:flex;align-items:center;gap:10px;padding:8px; }
+.hud-avatar { flex:0 0 62px;height:66px;border:2px solid #aeb9cb;border-radius:8px;background:linear-gradient(140deg,#24528a,#111827);display:grid;place-items:center;font-size:38px; }
+.hud-player-info { min-width:0;flex:1;display:flex;flex-direction:column;gap:4px; }
+.hud-player-info b {font-size:clamp(12px,1.5vw,18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hud-player-info span {font-weight:800;font-size:14px;}
+.hud-xp { height:17px;border:2px solid #667184;border-radius:9px;background:#080d16;position:relative;overflow:hidden;text-align:center; }
+.hud-xp i { position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#286cb4,#52b8ff); }
+.hud-xp small {position:relative;z-index:1;font-size:10px;line-height:13px;font-weight:800;color:#fff;}
+.hud-quests { top:112px;left:10px;width:min(245px,26%);padding:8px; }
+.hud-quests h3 { margin:0 0 6px;color:#ffbf31;font-size:17px; }
+.hud-quest-row { width:100%;display:flex;align-items:center;gap:9px;text-align:left;padding:7px 4px;border-top:1px solid #ffffff25;background:transparent; }
+.hud-quest-icon {font-size:27px;}
+.hud-quest-row b {display:block;font-size:13px;line-height:1.15;}
+.hud-quest-row small {display:block;font-size:12px;color:#d3d9e4;margin-top:3px;}
+.hud-quest-empty {font-size:12px;color:#c5cad4;padding:6px;}
+.hud-prestige {top:12px;right:10px;display:flex;align-items:center;gap:10px;padding:9px 12px;min-width:210px;}
+.hud-prestige-icon {font-size:34px;color:#ffc33a;}
+.hud-prestige b,.hud-free b {display:block;font-size:13px;}
+.hud-prestige strong {display:block;font-size:25px;line-height:1.1;}
+.hud-prestige button {margin-left:auto;width:28px;height:28px;border:1px solid #9ca9bf;border-radius:6px;background:#285a91;color:#fff;font-weight:900;}
+.hud-free {left:10px;bottom:12px;display:flex;align-items:center;gap:10px;padding:9px 12px;min-width:205px;}
+.hud-free-icon {font-size:32px;}
+.hud-free strong {display:block;font-size:20px;}
+.hud-gang-cta {right:12px;bottom:12px;width:min(270px,30%);min-height:86px;padding:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center;background:linear-gradient(145deg,#263247f5,#101621f7);cursor:pointer;}
+.hud-gang-cta b {font-size:clamp(15px,2vw,22px);font-style:italic;color:#ffb21c;text-shadow:1px 2px #000;}
+.hud-gang-people {font-size:32px;}
+.hud-gang-arrow {font-size:28px;color:#ffb21c;}
+.hud-gang-cta.has-gang b {color:#f5f5f7;font-style:normal;}
+.nav {position:relative;z-index:12;gap:5px;padding:5px 8px calc(5px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#252c3a,#10151f);border-top:2px solid #7b879b;}
+.nav button {margin:0 1px;border:2px solid #647086;border-radius:11px;background:linear-gradient(145deg,#303849,#111722);color:#e9edf5;font-weight:900;font-size:clamp(10px,1.2vw,15px);padding:5px 2px;box-shadow:inset 0 1px #fff2,0 2px 4px #0009;}
+.nav button span {font-size:clamp(20px,2.7vw,32px);line-height:1.15;}
+.nav button.active {border-color:#ffb21c;color:#ffc23c;background:linear-gradient(145deg,#59421e,#1c1b20);box-shadow:inset 0 0 0 2px #f9b52d66,0 0 8px #ffb21c77;}
+.hud-modal-backdrop {position:fixed;inset:0;z-index:40;background:#000b;display:grid;place-items:center;padding:18px;}
+.hud-modal {position:relative;width:min(460px,100%);max-height:90dvh;overflow:auto;padding:20px;background:#202633;border:2px solid #8994a8;border-radius:16px;box-shadow:0 10px 40px #000c;}
+.hud-modal .close {position:absolute;right:10px;top:8px;background:none;font-size:22px;color:#fff;}
+
+@media (orientation:portrait) {
+  .topbar {gap:4px;padding:6px 5px;}
+  .res {gap:3px;padding:5px 4px;font-size:13px;border-width:1px;}
+  .res-icon {font-size:17px;}
+  .res-plus {width:23px;height:25px;flex-basis:23px;font-size:19px;}
+  .hud-quick-actions {gap:3px;}
+  .hud-quick-actions button {width:31px;height:32px;font-size:17px;}
+  .hud-player {top:7px;left:6px;width:min(250px,64%);min-height:62px;padding:5px;gap:6px;}
+  .hud-avatar {flex-basis:42px;height:48px;font-size:28px;}
+  .hud-player-info b {font-size:11px;}
+  .hud-player-info span {font-size:11px;}
+  .hud-xp {height:14px;}
+  .hud-quests {top:78px;left:6px;width:min(185px,48%);padding:6px;}
+  .hud-quests h3 {font-size:13px;margin-bottom:3px;}
+  .hud-quest-row {padding:4px 2px;gap:5px;}
+  .hud-quest-icon {font-size:20px;}
+  .hud-quest-row b,.hud-quest-row small {font-size:10px;}
+  .hud-prestige {top:7px;right:6px;min-width:0;padding:6px;gap:5px;}
+  .hud-prestige-icon {font-size:23px;}
+  .hud-prestige b {font-size:10px;}
+  .hud-prestige strong {font-size:18px;}
+  .hud-prestige button {width:22px;height:22px;}
+  .hud-free {left:6px;bottom:7px;min-width:0;padding:6px 8px;gap:5px;}
+  .hud-free-icon {font-size:23px;}
+  .hud-free b {font-size:10px;}
+  .hud-free strong {font-size:16px;}
+  .hud-gang-cta {right:6px;bottom:7px;width:min(180px,47%);min-height:58px;padding:6px;gap:4px;}
+  .hud-gang-cta b {font-size:12px;}
+  .hud-gang-people {font-size:22px;}
+  .hud-gang-arrow {font-size:20px;}
+  .nav {gap:3px;padding:4px 4px calc(4px + env(safe-area-inset-bottom));}
+  .nav button {font-size:9px;padding:4px 1px;border-radius:8px;}
+  .nav button span {font-size:19px;}
+  .collect-all {top:auto;bottom:76px;right:7px;}
+}
+
+/* Обучение: компактная панель текущего задания (занимает место списка заданий, карту не перекрывает) */
+.hud-quests.tutorial { width:min(250px,64%);padding:8px 10px;display:flex;flex-direction:column;gap:4px; }
+.tut-step { color:#ffbf31;font-weight:800;letter-spacing:.06em;font-size:11px; }
+.tut-title { font-size:15px;line-height:1.15; }
+.tut-hint { font-size:11.5px;line-height:1.25;color:#b9c0cf; }
+.tut-bar { display:flex;gap:4px;margin:2px 0; }
+.tut-bar i { flex:1;height:5px;border-radius:3px;background:#39404f; }
+.tut-bar i.done { background:#4cc26b; }
+.tut-bar i.now { background:#ffbf31; }
+.tut-go { align-self:stretch;margin-top:2px; }
+.opt.tut { border:1px solid #ffb21c;box-shadow:0 0 0 2px #ffb21c33; }
+.tut-flag { color:#ffbf31;font-weight:700; }
+
+/* Task 21: compact district level / prestige progress in the HUD */
+.hud-prestige-info { min-width:0; flex:1; }
+.hud-district-progress { height:6px; margin-top:5px; overflow:hidden; border:1px solid #65738a; border-radius:6px; background:#111a28; }
+.hud-district-progress i { display:block; height:100%; border-radius:6px; background:linear-gradient(90deg,#d78b12,#ffc43b); transition:width .25s ease; }
+.hud-prestige small { display:block; margin-top:3px; color:#b9c4d5; font-size:10px; line-height:1.2; }
+@media (max-width:600px) { .hud-prestige small { font-size:8px; } .hud-district-progress { height:4px; } }
+
+
+/* Task 26: UI polish — tactile controls, layered panels, crisp transitions */
+:root { --hud-glow:#ffb21c55; --hud-shadow:0 5px 16px #000b; --hud-inset:inset 0 1px 0 #ffffff30, inset 0 -1px 0 #0005; }
+button, .card, .opt, .res, .hud-player, .hud-quests, .hud-prestige, .hud-free, .hud-gang-cta { transition:border-color .16s ease, box-shadow .16s ease, filter .16s ease, transform .12s ease, background-color .16s ease; }
+button:not(:disabled) { touch-action:manipulation; }
+.btn:not(:disabled):active, .nav button:active, .hud-quick-actions button:active, .hud-gang-cta:active, .tabs button:active { transform:translateY(1px) scale(.985); filter:brightness(1.12); }
+.btn:not(:disabled):hover { box-shadow:0 0 0 1px #fff3, 0 4px 12px #0008; }
+input, textarea, select { transition:border-color .16s ease, box-shadow .16s ease, background .16s ease; }
+input:focus, textarea:focus, select:focus { border-color:var(--hud-gold); box-shadow:0 0 0 3px var(--hud-glow); background:#202838; }
+.card { background:linear-gradient(145deg,#2a303e,#1a1e28 72%); border-color:#4b566b; box-shadow:var(--hud-inset),0 3px 10px #0005; }
+.card h2, .card h3 { text-shadow:0 1px 2px #0008; }
+.opt { border:1px solid #4a5569; background:linear-gradient(145deg,#303849,#1a202b); box-shadow:inset 0 1px #ffffff12,0 2px 5px #0004; }
+.opt:not(.locked):hover { border-color:#a2aec3; box-shadow:0 0 0 1px #a2aec322,0 4px 10px #0007; }
+.opt.locked { filter:grayscale(.25); }
+.sheet { background:linear-gradient(160deg,#293140 0%,#1b202b 62%,#151922 100%); border:1px solid #7c899f; border-bottom:0; box-shadow:0 -10px 30px #000b,inset 0 1px #ffffff25; padding-top:16px; }
+.sheet::before { content:''; display:block; width:42px; height:4px; border-radius:4px; background:#8793a7; opacity:.65; margin:-7px auto 12px; }
+.hud-modal-backdrop { backdrop-filter:blur(5px); background:#080b12c9; }
+.hud-modal { background:linear-gradient(150deg,#303849,#1a202b 68%); border-color:#a1aec3; box-shadow:0 0 0 1px #ffffff14,0 18px 50px #000e,inset 0 1px #ffffff2b; }
+.hud-player, .hud-quests, .hud-prestige, .hud-free, .hud-gang-cta { box-shadow:var(--hud-inset),var(--hud-shadow); }
+.hud-player:hover, .hud-quests:hover, .hud-prestige:hover, .hud-free:hover { border-color:#aebbd0; }
+.hud-gang-cta:hover { border-color:var(--hud-gold); box-shadow:var(--hud-inset),var(--hud-shadow),0 0 12px var(--hud-glow); }
+.nav button { letter-spacing:.025em; }
+.nav button.active { transform:translateY(-2px); }
+.toast { backdrop-filter:blur(8px); box-shadow:0 8px 24px #0009,inset 0 1px #ffffff1c; animation:toast-in .18s ease-out; }
+@keyframes toast-in { from { opacity:0; transform:translate(-50%,-6px); } to { opacity:1; transform:translate(-50%,0); } }
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition-duration:.01ms !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; } }
+
+/* Task 30: quest reward celebration, shown only after successful server claim */
+.reward-celebration { position:fixed; z-index:10000; left:50%; top:42%; transform:translate(-50%,-50%); pointer-events:none; min-width:min(300px,88vw); padding:22px 20px; text-align:center; border:1px solid #f6c65c; border-radius:18px; color:#fff4c7; background:linear-gradient(145deg,#182638f2,#342817f2); box-shadow:0 0 0 1px #ffffff18 inset,0 14px 48px #000b; animation:reward-card-in .32s cubic-bezier(.2,.8,.25,1) both; overflow:hidden; }
+.reward-celebration__title { position:relative; font-weight:900; letter-spacing:1.4px; color:#ffd45d; text-shadow:0 0 14px #ffb52a88; }
+.reward-celebration__items { position:relative; margin-top:10px; font-weight:700; font-size:17px; }
+.reward-celebration__halo { position:absolute; left:50%; top:50%; width:100px; height:100px; border:2px solid #ffd45d88; border-radius:50%; transform:translate(-50%,-50%); animation:reward-halo 1s ease-out both; }
+.reward-celebration__spark { position:absolute; left:50%; top:50%; width:5px; height:12px; border-radius:3px; background:#ffdc70; box-shadow:0 0 8px #ffc64a; transform:rotate(var(--spark-angle)) translateY(-12px); animation:reward-spark .85s ease-out var(--spark-delay) both; }
+@keyframes reward-card-in { from {opacity:0;transform:translate(-50%,-42%) scale(.72)} 70% {opacity:1;transform:translate(-50%,-50%) scale(1.04)} to {opacity:1;transform:translate(-50%,-50%) scale(1)} }
+@keyframes reward-halo { from {width:30px;height:30px;opacity:.9} to {width:250px;height:250px;opacity:0} }
+@keyframes reward-spark { from {opacity:1;transform:rotate(var(--spark-angle)) translateY(-12px)} to {opacity:0;transform:rotate(var(--spark-angle)) translateY(-105px)} }
+@media (prefers-reduced-motion: reduce) { .reward-celebration,.reward-celebration__halo,.reward-celebration__spark { animation-duration:.01ms; } }
+
+
+/* Task 31: level-up unlock announcement; triggered only by a confirmed state change */
+.district-unlock { position:fixed; z-index:10001; left:50%; top:35%; transform:translate(-50%,-50%); width:min(360px,90vw); box-sizing:border-box; padding:22px 20px; text-align:center; overflow:hidden; pointer-events:none; color:#f5f7ff; border:1px solid #e5bd55; border-radius:18px; background:linear-gradient(145deg,#172638f5,#302719f5); box-shadow:0 0 0 1px #ffffff18 inset,0 16px 50px #000c; animation:district-unlock-in .36s cubic-bezier(.2,.8,.25,1) both; }
+.district-unlock__glow { position:absolute; width:240px; height:240px; left:50%; top:50%; border-radius:50%; transform:translate(-50%,-50%); background:radial-gradient(circle,#ffc84a35 0%,#ffc84a00 70%); animation:district-unlock-glow 1.4s ease-out both; }
+.district-unlock__badge,.district-unlock__eyebrow,.district-unlock__title,.district-unlock__detail { position:relative; }
+.district-unlock__badge { font-size:32px; filter:drop-shadow(0 0 10px #ffc43b99); }
+.district-unlock__eyebrow { margin-top:5px; color:#ffd15c; font-size:11px; font-weight:900; letter-spacing:1.5px; }
+.district-unlock__title { margin-top:7px; font-size:24px; font-weight:900; text-shadow:0 0 12px #ffbf3b55; }
+.district-unlock__detail { margin-top:9px; color:#d5deed; font-size:13px; line-height:1.45; }
+@keyframes district-unlock-in { from {opacity:0;transform:translate(-50%,-42%) scale(.78)} 70% {opacity:1;transform:translate(-50%,-50%) scale(1.03)} to {opacity:1;transform:translate(-50%,-50%) scale(1)} }
+@keyframes district-unlock-glow { from {opacity:.2;transform:translate(-50%,-50%) scale(.5)} to {opacity:1;transform:translate(-50%,-50%) scale(1.2)} }
+@media (prefers-reduced-motion: reduce) { .district-unlock,.district-unlock__glow { animation-duration:.01ms; } }
+
+/* Tasks 32-40: concise action feedback for construction and upgrades */
+.yard-action-fx { position:fixed;z-index:10002;left:50%;top:27%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:7px;width:min(330px,88vw);box-sizing:border-box;padding:16px 18px;text-align:center;pointer-events:none;color:#f4f7ff;border:1px solid #71839b;border-radius:15px;background:linear-gradient(145deg,#1b2a3bf5,#20232cf5);box-shadow:0 12px 36px #000b,inset 0 1px #ffffff20;animation:yard-action-in .28s cubic-bezier(.2,.8,.25,1) both; }
+.yard-action-fx b { font-size:12px;letter-spacing:1px;color:#ffcf57;text-shadow:0 0 10px #ffc34b44; }
+.yard-action-fx span:not(.yard-action-fx__icon) { font-size:14px;color:#dbe4f3; }
+.yard-action-fx__icon { font-size:30px;filter:drop-shadow(0 0 8px #ffc34b55); }
+.yard-action-fx--ready { border-color:#e6bd58;background:linear-gradient(145deg,#21352bf5,#302719f5); }
+.yard-action-fx__ring { position:absolute;top:50%;left:50%;width:45px;height:45px;border:2px solid #ffcf5780;border-radius:50%;transform:translate(-50%,-50%);animation:yard-action-ring 1.2s ease-out both; }
+@keyframes yard-action-in { from {opacity:0;transform:translate(-50%,-8px) scale(.92)} to {opacity:1;transform:translate(-50%,0) scale(1)} }
+@keyframes yard-action-ring { from {width:35px;height:35px;opacity:.9} to {width:270px;height:130px;opacity:0} }
+@media (prefers-reduced-motion: reduce) { .yard-action-fx,.yard-action-fx__ring { animation-duration:.01ms !important; } }
+
+/* UI art direction pass: gritty post-Soviet yard, worn metal panels, amber accents */
+:root {
+  --bg:#11141a; --panel:#20232b; --panel2:#2b303a; --line:#5b6270;
+  --text:#f4f1e8; --muted:#a8a9ad; --accent:#f4b52a; --hud-gold:#f4b52a;
+  --hud-shadow:0 7px 22px #000b;
+}
+html,body { background:#101319; }
+.topbar {
+  background:linear-gradient(180deg,#333741,#1a1d24 88%);
+  border-bottom:2px solid #6b6d72;
+  box-shadow:inset 0 1px #ffffff20,0 3px 12px #0009;
+}
+.res {
+  position:relative; border:1px solid #737987; border-radius:9px;
+  background:linear-gradient(155deg,#343944,#171a20 72%);
+  box-shadow:inset 0 1px #ffffff20, inset 0 -2px #0007,0 2px 4px #0006;
+  color:#fff1c8;
+}
+.res b { text-shadow:0 1px 2px #000; }
+.res-icon { filter:drop-shadow(0 1px 2px #000); }
+.res-plus { background:linear-gradient(#ffcf54,#d78a11)!important;color:#241a08!important;border:1px solid #ffe08a!important;border-radius:5px!important; }
+.hud-quick-actions button { background:linear-gradient(145deg,#424854,#1b1f27);border:1px solid #77808d;border-radius:8px;box-shadow:inset 0 1px #ffffff20,0 2px 4px #0007; }
+.nav { background:linear-gradient(180deg,#343943,#171a20);border-top:2px solid #777d88; }
+.nav button { border:1px solid #69717f;border-radius:9px;background:linear-gradient(145deg,#343a46,#171b23);box-shadow:inset 0 1px #ffffff22,0 3px 5px #0008; }
+.nav button.active { border:1px solid #ffd66c;background:linear-gradient(145deg,#57411f,#241d16);box-shadow:inset 0 0 0 1px #ffca4c55,0 0 10px #f4b52a55; }
+.btn { background:linear-gradient(180deg,#ffd25d,#df9518);border:1px solid #ffe28c;color:#241a08;text-shadow:0 1px #ffffff40;box-shadow:inset 0 1px #fff7,0 3px 6px #0007; }
+.btn.secondary { background:linear-gradient(145deg,#414854,#20242c);border:1px solid #7d8795;color:#f3f1e9; }
+.card,.hud-modal,.sheet { border-color:#707784;background:linear-gradient(150deg,#343943,#1c2028 65%,#15181e); }
+.opt { border-color:#747c89;background:linear-gradient(145deg,#414752,#1c2028); }
+.hud-player,.hud-quests,.hud-prestige,.hud-free,.hud-gang-cta { border:1px solid #737b89;background:linear-gradient(145deg,#303641ee,#171b23ed); }
+.hud-player b,.hud-quests h3,.hud-prestige strong { color:#ffd15a; }
+.yardtitle { color:#fff1c4;text-shadow:0 2px 4px #000,0 0 12px #000;letter-spacing:.04em; }
+.view { background:radial-gradient(ellipse at 50% 0%,#35302a 0%,#1b1d23 48%,#12151b 100%); }
+.onb { width:min(520px,100%);margin:0 auto;padding:16px;border:1px solid #7e8490;border-radius:18px;background:linear-gradient(150deg,#2c3039f2,#151920f5);box-shadow:0 16px 42px #000b,inset 0 1px #ffffff24;overflow:hidden; }
+.onb-banner { height:140px;margin:-16px -16px 14px;background-image:linear-gradient(180deg,#10131900,#171a20f0),url('/art/title-backdrop.webp');background-size:cover;background-position:center 38%;border-bottom:1px solid #8a7b57; }
+.onb-kicker { color:#ffd15a;font-size:10px;font-weight:900;letter-spacing:.15em;margin-bottom:6px; }
+.onb h2 { font-size:clamp(22px,5vw,30px);text-shadow:0 2px 4px #000; }
+.onb p { line-height:1.5; }
+.onb .f { color:#e4c57c;font-weight:800;letter-spacing:.03em; }
+.picker button { border:1px solid #7c8492;background:linear-gradient(145deg,#404651,#1c2028);box-shadow:inset 0 1px #ffffff20,0 2px 5px #0006; }
+.picker button.selected,.picker button.active { border-color:#ffd15a;box-shadow:0 0 0 2px #f4b52a44; }
+input { background:#171b22;border-color:#656d7b; }
+.toast { border:1px solid #b5bdca;background:linear-gradient(145deg,#303641f5,#171b23f5);color:#f5f2e8; }
+.splash { min-height:100%;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-shadow:0 3px 8px #000;background:linear-gradient(#10131922,#101319b8),url('/art/title-backdrop.webp') center/cover no-repeat;font-size:clamp(30px,8vw,60px);color:#ffd15a; }
+.splash small { margin-top:12px;padding:8px 14px;border:1px solid #888;border-radius:10px;background:#141820d9;color:#e3e5e9; }
+@media (max-width:600px) { .onb-banner { height:105px; } .onb { padding:12px; } .onb-banner { margin:-12px -12px 12px; } }
+.picker button.sel { border-color:#ffd15a;box-shadow:0 0 0 2px #f4b52a44,0 0 10px #f4b52a22; }
+
+/* Task 42 — полноценная заставка первого входа, переход к созданию района */
+.welcome-screen { position:relative; flex:1; min-height:100dvh; display:flex; align-items:flex-end; justify-content:center; overflow:hidden; padding:24px 18px calc(34px + env(safe-area-inset-bottom)); background:#111 url('/art/title-backdrop.webp') center center / cover no-repeat; }
+.welcome-shade { position:absolute; inset:0; background:linear-gradient(180deg,#0b0d12aa 0%,#10141a22 32%,#0d1016dd 72%,#080a0eee 100%); }
+.welcome-content { position:relative; z-index:1; width:min(680px,100%); text-align:center; padding:22px 18px 20px; border:1px solid #8b7854; border-radius:18px; background:linear-gradient(150deg,#252a32e8,#10141bf2); box-shadow:0 18px 50px #000b,inset 0 1px #ffffff20; }
+.welcome-kicker { color:#f8cb62; font-size:clamp(9px,2.4vw,12px); font-weight:900; letter-spacing:.14em; }
+.welcome-content h1 { margin:8px 0 10px; font-size:clamp(48px,12vw,88px); line-height:.9; font-weight:1000; letter-spacing:-.04em; text-shadow:0 4px 0 #16171a,0 8px 22px #000; }
+.welcome-content h1 span { display:block; color:#f0eee6; }
+.welcome-content h1 strong { display:block; color:#ffbd35; font-style:italic; }
+.welcome-content p { max-width:440px; margin:12px auto 20px; color:#d5d9e1; line-height:1.45; font-size:clamp(14px,3.8vw,18px); }
+.welcome-start { width:min(360px,100%); padding:15px 20px; border:1px solid #ffe08a; border-radius:12px; background:linear-gradient(180deg,#ffcf52,#df8f13); box-shadow:0 5px 0 #784a12,0 8px 20px #0008; font-size:17px; letter-spacing:.04em; }
+.welcome-content small { display:block; margin-top:17px; color:#969eac; font-size:11px; }
+@media (min-width:700px) { .welcome-screen { align-items:center; padding:30px; } .welcome-content { padding:30px 26px; } }
+@media (prefers-reduced-motion: reduce) { .welcome-start { transition:none; } }
+
+/* Task 43 — onboarding district creation: richer panel and emblem/color picker */
+.onb-district { max-width:620px; margin:clamp(10px,4vh,36px) auto; border:1px solid #8e7854; border-radius:18px; overflow:hidden; background:linear-gradient(155deg,#252b34f5,#11151cf7); box-shadow:0 18px 48px #0009,inset 0 1px #ffffff18; }
+.onb-district h2 { color:#f4d184; text-shadow:0 2px 6px #000; font-size:clamp(23px,5vw,32px); }
+.onb-district .onb-kicker { color:#e7b94f; font-weight:900; letter-spacing:.12em; font-size:11px; }
+.onb-district p.muted { color:#c2c8d1; line-height:1.5; }
+.onb-district input { width:100%; min-height:48px; padding:12px 14px; border-radius:10px; color:#f5f1e7; background:linear-gradient(145deg,#161a21,#252b34); border:1px solid #68717e; box-shadow:inset 0 2px 6px #0007; }
+.onb-district .picker { display:flex; flex-wrap:wrap; gap:9px; margin:8px 0 15px; }
+.onb-district .picker button { min-width:46px; min-height:44px; border-radius:10px; color:#f5f1e7; font-weight:800; }
+.onb-district .picker.colors button { min-width:38px; min-height:38px; border:2px solid #8d929a; box-shadow:0 2px 5px #0008; }
+.onb-district .picker button.sel { outline:2px solid #ffcf52; outline-offset:2px; transform:translateY(-1px); }
+.onb-district .btn { border-radius:11px; border:1px solid #ffe08a; background:linear-gradient(180deg,#ffcf52,#df8f13); color:#21190c; font-weight:950; box-shadow:0 4px 0 #784a12; min-height:50px; }
+
+
+/* Task 44 — главный двор: атмосферная рамка и читаемая игровая сцена.
+   Только визуальная оболочка: не добавляет объекты на поле и не меняет сетку/экономику. */
+#yard {
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 50% 44%, #00000000 42%, #090b10a8 100%),
+    linear-gradient(180deg,#0b0e14a0 0%,#00000000 18%,#00000000 78%,#090b12a8 100%);
+}
+#yard::before {
+  content:"";
+  position:absolute;
+  inset:7px;
+  z-index:2;
+  pointer-events:none;
+  border:1px solid #d5b56a30;
+  border-radius:12px;
+  box-shadow:inset 0 0 0 1px #00000035, inset 0 0 24px #00000024;
+}
+#yard::after {
+  content:"";
+  position:absolute;
+  left:12px;
+  right:12px;
+  bottom:12px;
+  height:24px;
+  z-index:2;
+  pointer-events:none;
+  background:linear-gradient(180deg,#11172200,#11172244);
+  border-radius:0 0 10px 10px;
+}
+#yard canvas {
+  filter:contrast(1.035) saturate(1.06);
+}
+.yardtitle {
+  border:1px solid #b6a07155;
+  background:linear-gradient(145deg,#141923e8,#080b11e8);
+  box-shadow:0 3px 12px #0008,inset 0 1px #ffffff18;
+}
+.collect-all {
+  border:1px solid #ffe08a;
+  border-radius:10px;
+  background:linear-gradient(180deg,#ffcf52,#df8f13);
+  color:#241a08;
+  font-weight:900;
+  box-shadow:0 3px 0 #784a12,0 6px 12px #0008;
+}
+@media (max-width:600px) {
+  #yard::before { inset:4px; border-radius:9px; }
+  .yardtitle { top:7px; left:7px; font-size:12px; }
+  .collect-all { right:7px; top:7px; padding:7px 9px; }
+}
+
+
+/* ===== Задача 45: атмосферная сцена главного двора ===== */
+/* Только визуальный слой: клетки, серверные данные и состояние построек не меняются. */
+.main {
+  isolation: isolate;
+  background-color: #242b2d;
+  background-image:
+    linear-gradient(180deg, #10151b38 0%, transparent 24%, transparent 70%, #0b1018a8 100%),
+    radial-gradient(ellipse at 50% 42%, #ffffff08 0%, #00000035 72%, #00000075 100%),
+    url('/assets/courtyard-background.png');
+  background-position: center center;
+  background-size: cover;
+}
+.main::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: .22;
+  background:
+    linear-gradient(115deg, transparent 0 47%, #d7dce31a 48% 49%, transparent 50%),
+    repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 5px);
+  mix-blend-mode: soft-light;
+}
+.main::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  box-shadow: inset 0 0 38px 12px #05080dc4, inset 0 -24px 35px #05080d70;
+}
+#yard {
+  z-index: 3;
+}
+#yard canvas {
+  filter: drop-shadow(0 2px 1px #0005);
+}
+.yardtitle {
+  z-index: 10;
+  border: 1px solid #9aa6b933;
+  background: linear-gradient(135deg, #171d29eF, #080c13e8);
+  box-shadow: inset 0 1px #ffffff22, 0 3px 10px #0009;
+  letter-spacing: .3px;
+}
+.collect-all {
+  z-index: 11;
+  border: 1px solid #ffe09a;
+  background: linear-gradient(180deg, #ffd35a, #e58b0a);
+  color: #251707;
+  font-weight: 900;
+  text-shadow: 0 1px #fff5;
+}
+.collect-all.alert {
+  background: linear-gradient(180deg, #ff7770, #c9322c);
+  color: #fff;
+  border-color: #ffb2a9;
+}
+.hud-player, .hud-quests, .hud-prestige, .hud-free, .hud-gang-cta {
+  backdrop-filter: blur(5px);
+}
+@media (max-width: 520px) {
+  .main::after { box-shadow: inset 0 0 24px 5px #05080dbb, inset 0 -18px 28px #05080d70; }
+  .yardtitle { font-size: 12px; padding: 5px 8px; }
+  .collect-all { right: 8px; top: 8px; padding: 7px 10px; font-size: 12px; }
+}
+
+
+/* ===== Задача 46: визуальная посадка зданий в изометрический двор ===== */
+/* Подложки добавляются Phaser Graphics под спрайтами; это не новые здания/клетки. */
+#yard canvas {
+  filter: contrast(1.06) saturate(1.09) drop-shadow(0 3px 2px #05070bc9);
+}
+#yard {
+  background-image:
+    radial-gradient(ellipse at 50% 48%, #ffffff06 0%, #0000001c 60%, #00000040 100%);
+}
+.hud-player, .hud-quests, .hud-prestige, .hud-free, .hud-gang-cta {
+  border-color: #9aa8bd;
+  background: linear-gradient(145deg, #343d4ef2 0%, #171d29f5 58%, #0c1119f7 100%);
+  box-shadow: inset 0 1px #ffffff30, inset 0 -2px #0005, 0 5px 14px #000b;
+}
+.hud-player .hud-avatar {
+  border-color: #c0cad9;
+  box-shadow: inset 0 2px 8px #0008, 0 2px 6px #0008;
+}
+.hud-quests h3, .hud-prestige-icon {
+  text-shadow: 0 2px 4px #000b;
+}
+.hud-quest-row {
+  transition: background-color .12s ease, transform .12s ease;
+}
+.hud-quest-row:active {
+  background: #ffffff12;
+  transform: scale(.985);
+}
