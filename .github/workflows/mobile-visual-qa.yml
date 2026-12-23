@@ -1,0 +1,84 @@
+name: Mobile visual QA
+
+on:
+  push:
+    branches:
+      - qa/mobile-visual-check
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  mobile-visual:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: rayon
+          POSTGRES_PASSWORD: rayon
+          POSTGRES_DB: rayon
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rayon"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Start API
+        run: |
+          pnpm dev:server > /tmp/rayon-api.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3000/health; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/rayon-api.log
+          exit 1
+        env:
+          NODE_ENV: development
+          DEV_AUTH: "true"
+          DATABASE_URL: postgres://rayon:rayon@127.0.0.1:5432/rayon
+          REDIS_URL: redis://127.0.0.1:6379
+          JWT_SECRET: ci-visual-test-secret
+          PORT: 3000
+      - name: Start client
+        run: |
+          pnpm dev:client -- --host 127.0.0.1 > /tmp/rayon-client.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:5173/?dev=1 >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/rayon-client.log
+          exit 1
+      - name: Run mobile browser checks
+        run: node scripts/e2e-mobile.cjs
+        env:
+          API_URL: http://127.0.0.1:3000
+          APP_URL: http://127.0.0.1:5173
+          SHOTS_DIR: e2e-shots
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rayon-svoi-mobile-screenshots
+          path: e2e-shots/
+          if-no-files-found: warn
+      - name: API logs on failure
+        if: failure()
+        run: cat /tmp/rayon-api.log || true
