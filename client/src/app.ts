@@ -9,7 +9,8 @@ import {
   RESOURCE_NAMES,
   buildCost,
   buildTime,
-  START_CELLS,
+  BUILDABLE_CELLS,
+  canPlaceBuildingAt,
   isBuildableCell,
   TUTORIAL_STAGES,
   canBuyCell,
@@ -495,9 +496,8 @@ function renderHudPanels() {
     h('button', { title: 'О престиже', onclick: () => toast('Престиж растёт от построенных и улучшенных зданий. Уровни района открывают новые возможности развития.', 'ok') }, 'i')
   );
   // считаем только строительные клетки (клетки на объектах двора в сетку не входят)
-  const openBuildable = new Set([...START_CELLS, ...state.district.purchasedCells].filter(isBuildableCell));
-  const openCells = openBuildable.size;
-  const freeCount = Math.max(0, openCells - state.district.buildings.filter((b) => openBuildable.has(b.cell)).length);
+  const openCells = BUILDABLE_CELLS.length;
+  const freeCount = Math.max(0, openCells - state.district.buildings.length * 4);
   free.replaceChildren(h('span', { class: 'hud-free-icon' }, '🏘️'), h('div', null, h('b', null, 'Свободных клеток'), h('strong', null, `${freeCount} из ${openCells}`)));
   gang.replaceChildren(h('span', { class: 'hud-gang-people' }, '👥'), h('b', null, state.gang ? `${state.gang.emblem} ${state.gang.name}` : 'Создайте свою банду!'), h('span', { class: 'hud-gang-arrow' }, '❯'));
   gang.classList.toggle('has-gang', !!state.gang);
@@ -512,9 +512,9 @@ function tutorialGo() {
   closeSheet(false);
   if (def.kind === 'build') {
     const busy = new Set(d.buildings.map((b) => b.cell));
-    const cell = [...START_CELLS, ...d.purchasedCells].find((c) => isBuildableCell(c) && !busy.has(c)); // открытая, строительная и свободная
+    const cell = BUILDABLE_CELLS.find((c) => isBuildableCell(c) && canPlaceBuildingAt(c, d.purchasedCells, [...busy])); // первое свободное место под footprint 2×2
     if (cell === undefined) {
-      toast('Нет свободных клеток — купите новый участок.');
+      toast('На площадке пока нет свободного места для здания.');
       return;
     }
     selectedCell = cell;
