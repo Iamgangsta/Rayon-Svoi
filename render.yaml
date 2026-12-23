@@ -30,7 +30,6 @@ services:
   - type: web
     name: rayon-svoi-client
     runtime: static
-    plan: free
     buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @rayon/client build
     staticPublishPath: client/dist
     envVars:
