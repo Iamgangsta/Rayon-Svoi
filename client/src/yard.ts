@@ -124,6 +124,7 @@ class YardScene extends Phaser.Scene {
   private fx!: Phaser.GameObjects.Graphics; // полосы, значки уровня, рамки (поверх зданий)
   private ambient!: Phaser.GameObjects.Graphics; // лёгкая атмосферная анимация: пылинки и пролетающие птицы
   private ambientLastDraw = 0; // ограничиваем частоту перерисовки атмосферного слоя ~8 FPS
+  private reducedMotion = false; // системная настройка доступности: отключаем декоративное движение
   private sprites: Phaser.GameObjects.Image[] = []; // по одному на клетку: единственный источник картинки здания
   private scaf: Phaser.GameObjects.Graphics[] = []; // леса: стоят вровень со зданием своей клетки
   private coins: Phaser.GameObjects.Text[] = [];
@@ -164,6 +165,8 @@ class YardScene extends Phaser.Scene {
   }
 
   create() {
+    // Учитываем системное предпочтение уменьшения движения в браузере/WebView.
+    this.reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     // Фон — объект игрового мира, а не отдельный CSS-слой: камера двигает его вместе с сеткой.
     this.add.image(YARD_BG.width / 2, YARD_BG.height / 2, 'yard_background').setOrigin(0.5).setDepth(-100);
     this.gfx = this.add.graphics();
@@ -407,7 +410,7 @@ class YardScene extends Phaser.Scene {
     // Атмосферный слой обновляем отдельно от игрового кадра: 8 раз/сек достаточно
     // для плавного движения пыли и птиц, а очистка/перерисовка Graphics каждый кадр
     // создаёт лишнюю нагрузку на мобильные устройства.
-    if (this.ambient && time - this.ambientLastDraw >= 120) {
+    if (!this.reducedMotion && this.ambient && time - this.ambientLastDraw >= 120) {
       this.ambientLastDraw = time;
       const g = this.ambient;
       g.clear();
