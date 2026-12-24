@@ -153,6 +153,8 @@ class YardScene extends Phaser.Scene {
   }
 
   preload() {
+    this.load.on('progress', (value: number) => window.dispatchEvent(new CustomEvent('yard-load-progress', { detail: value })));
+    this.load.once('complete', () => window.dispatchEvent(new CustomEvent('yard-load-progress', { detail: 1 })));
     // Фон, сетка и здания находятся в одной Phaser-сцене и двигаются камерой синхронно.
     this.load.image('yard_background', `${import.meta.env.BASE_URL}art/assets/courtyard-background.png`);
     // Восемь отдельных файлов зданий (прозрачный фон), общая точка привязки и масштаб — см. art/buildingSprites.ts
@@ -210,6 +212,7 @@ class YardScene extends Phaser.Scene {
     this.setupGestures();
     this.applyCamera();
     this.redraw();
+    window.dispatchEvent(new Event('yard-load-ready'));
   }
 
   // ---------- камера и жесты ----------
