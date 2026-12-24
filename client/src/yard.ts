@@ -743,8 +743,10 @@ class YardScene extends Phaser.Scene {
       minY = Math.min(minY, c.y - this.th / 2 - this.tw * 0.6); // запас сверху под высокие здания
       maxY = Math.max(maxY, c.y + this.th / 2);
     });
-    const z = Math.min((this.L * 0.94) / ((maxX - minX) * this.fit), (this.Hh * 0.62) / ((maxY - minY) * this.fit));
-    this.uz = Phaser.Math.Clamp(z, 1, 2.2);
+    // На портретном экране нельзя ограничивать минимальный zoom единицей:
+    // это принудительно приближало камеру и обрезало почти весь двор.
+    const z = Math.min((this.L * 0.94) / ((maxX - minX) * this.fit), (this.Hh * 0.90) / ((maxY - minY) * this.fit));
+    this.uz = Phaser.Math.Clamp(z, 0.48, 2.2);
     this.offX = (minX + maxX) / 2 - YARD_BG.width / 2;
     this.offY = (minY + maxY) / 2 - YARD_BG.height / 2;
     this.applyCamera();
