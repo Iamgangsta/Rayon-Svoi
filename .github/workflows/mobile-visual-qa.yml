@@ -66,6 +66,8 @@ jobs:
           done
           cat /tmp/rayon-client.log
           exit 1
+      - name: Verify courtyard placement rules
+        run: node --experimental-strip-types scripts/test-yard-layout.mjs
       - name: Run mobile browser checks
         run: node scripts/e2e-mobile.cjs
         env:
