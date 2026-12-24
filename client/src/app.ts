@@ -985,9 +985,31 @@ function rivalBuildingCard(cell: number) {
   );
 }
 
+function autoBuildCell(): number | undefined {
+  const d = state.district;
+  if (!d) return undefined;
+  const occupied = d.buildings.map((b) => b.cell);
+  const candidates = BUILDABLE_CELLS.filter((c) =>
+    isBuildableCell(c) && canPlaceBuildingAt(c, d.purchasedCells, occupied),
+  );
+  const center = (LIMITS.GRID_SIZE - 1) / 2;
+  const score = (cell: number) => {
+    const row = Math.floor(cell / LIMITS.GRID_SIZE);
+    const col = cell % LIMITS.GRID_SIZE;
+    if (!d.buildings.length) return -((row + 0.5 - center) ** 2 + (col + 0.5 - center) ** 2);
+    return Math.min(...d.buildings.map((b) => {
+      const br = Math.floor(b.cell / LIMITS.GRID_SIZE);
+      const bc = b.cell % LIMITS.GRID_SIZE;
+      return (row - br) ** 2 + (col - bc) ** 2;
+    }));
+  };
+  return candidates.sort((a, b) => score(b) - score(a))[0];
+}
+
 function buildMenu(cell: number) {
   const box = h('div');
   box.append(h('h3', null, 'Построить'));
+  box.append(h('div', { class: 'small muted' }, 'Место для здания выберется автоматически — вручную ставить его по клеткам не нужно.'));
   const tut = state.tutorial;
   const focus = tut && !tut.done ? TUTORIAL_STAGES[tut.stage - 1] : null;
   const focusId = focus?.kind === 'build' ? focus.building : null;
@@ -1023,7 +1045,14 @@ function buildMenu(cell: number) {
             class: 'btn small',
             disabled,
             onclick: async () => {
-              const s = await act(() => api.build(cell, def.id, uid()));
+              const targetCell = autoBuildCell();
+              if (targetCell === undefined) {
+                toast('Во дворе пока нет свободного места для здания.');
+                return;
+              }
+              selectedCell = targetCell;
+              yard.select(targetCell);
+              const s = await act(() => api.build(targetCell, def.id, uid()));
               if (s) {
                 setState(s);
                 showBuildStarted(def.name, false);
