@@ -90,7 +90,7 @@ export function isStartCell(cell: number): boolean {
   return i >= from && i <= to && j >= from && j <= to;
 }
 export const START_CELLS: number[] = Array.from({ length: LIMITS.GRID_SIZE ** 2 }, (_, c) => c).filter(
-  (cell) => isStartCell(cell) && !EXCLUDED_SET.has(cell),
+  isStartCell,
 );
 export const TOTAL_CELLS = LIMITS.GRID_SIZE ** 2;
 
