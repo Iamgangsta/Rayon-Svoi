@@ -485,15 +485,18 @@ class YardScene extends Phaser.Scene {
         const c = this.center(i, j);
         const lv = level(cell);
         // Не рисуем всю будущую территорию чёрными плитками: закрытая земля остаётся частью иллюстрации двора.
-        if (lv < 1) continue;
-        if (lv === 2) this.diamond(c, 0.94, 0x7f8b91, 0.07, 0xeee5ce, 0, 0.10, 0.8);
-        else this.diamond(c, 0.94, 0xb58a36, 0.13, 0xffd166, 0, 0.28, 0.8);
+        // Вся игровая сетка читается поверх фактурного фона: закрытые клетки едва заметны,
+        // открытые выделены светлой заливкой, клетки покупки — золотом.
+        if (lv === 0) this.diamond(c, 0.94, 0x8c969e, 0.035, 0xd5dce2, 0, 0.08, 0.8);
+        else if (lv === 2) this.diamond(c, 0.94, 0x7f8b91, 0.13, 0xeee5ce, 0, 0.22, 1.15);
+        else this.diamond(c, 0.94, 0xb58a36, 0.20, 0xffd166, 0, 0.34, 1.15);
         if (this.styleOf(cell).contour) this.diamond(c, 0.72, 0xfff4d6, 0.07);
         else if (this.styleOf(cell).highlight) this.diamond(c, 0.72, 0xffc933, 0.12);
       }
     }
     // Тонкая сетка только на открытых и доступных к покупке участках.
-    const edgeStyle = (lv: number): [number, number] => (lv === 2 ? [0xe8dfc9, 0.10] : [0xffd166, 0.12]);
+    const edgeStyle = (lv: number): [number, number] =>
+      lv === 2 ? [0xfff0d1, 0.34] : lv === 1 ? [0xffd166, 0.42] : [0xd5dce2, 0.10];
     const seg = (a: Pt, b: Pt, lv: number) => {
       if (lv < 0) return; // между двумя клетками, не входящими в сетку, линии нет
       const [col, al] = edgeStyle(lv);
