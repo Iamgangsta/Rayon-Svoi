@@ -1426,3 +1426,43 @@ html, body {
 }
 #game-loading .loading-track { flex: 0 0 7px; }
 #loading-percent { margin-bottom: max(8px, env(safe-area-inset-bottom)); }
+
+
+/* Final splash viewport layering: blurred artwork must sit above the solid
+   fallback color, while the contained title artwork and live progress stay above it. */
+.welcome-screen::before,
+#game-loading::before {
+  z-index: 0;
+  pointer-events: none;
+}
+.welcome-screen::after,
+#game-loading::after {
+  z-index: 1;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+#game-loading > *,
+.welcome-screen > * {
+  position: relative;
+  z-index: 2;
+}
+#game-loading {
+  width: 100%;
+  max-width: 100vw;
+  min-height: var(--app-height, 100dvh);
+  padding-top: max(12px, env(safe-area-inset-top));
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+@media (max-width: 600px) {
+  .welcome-screen::before,
+  #game-loading::before {
+    inset: -24px;
+    background-size: cover;
+    filter: blur(22px) brightness(.55) saturate(1.15);
+  }
+  .welcome-screen::after,
+  #game-loading::after {
+    background-size: contain;
+  }
+}
