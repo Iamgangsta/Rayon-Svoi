@@ -338,7 +338,14 @@ class YardScene extends Phaser.Scene {
     this.ox = YARD_GRID.centerX;
     this.oy = YARD_GRID.centerY;
     // масштаб «cover»: фон закрывает весь экран, как раньше закрывала CSS-картинка
-    this.fit = Math.max(this.L / YARD_BG.width, this.Hh / YARD_BG.height);\n    // На телефоне фон исходно выглядит слишком узкой полосой внутри высокого игрового окна.\n    // Стартуем чуть ближе, чтобы двор занимал большую часть экрана; при этом игрок\n    // всё ещё может отдалить камеру жестом и увидеть территорию целиком.\n    if (!this.autoFitted) {\n      this.uz = this.Hh > this.L ? 1.42 : 1.08;\n      this.autoFitted = true;\n    }
+    this.fit = Math.max(this.L / YARD_BG.width, this.Hh / YARD_BG.height);
+    // На телефоне фон исходно выглядит слишком узкой полосой внутри высокого игрового окна.
+    // Стартуем чуть ближе, чтобы двор занимал большую часть экрана; при этом игрок
+    // всё ещё может отдалить камеру жестом и увидеть территорию целиком.
+    if (!this.autoFitted) {
+      this.uz = this.Hh > this.L ? 1.42 : 1.08;
+      this.autoFitted = true;
+    }
   }
 
   private get th() {
