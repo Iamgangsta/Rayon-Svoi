@@ -1236,3 +1236,40 @@ input { background:#171b22;border-color:#656d7b; }
   .btn, .tabs button, .picker button { transition: filter 120ms ease, transform 120ms ease; }
   .btn:active, .tabs button:active, .picker button:active { filter: brightness(1.12); transform: translateY(1px); }
 }
+
+
+/* Task 51: improve mobile accessibility and respect safe-area/keyboard focus. */
+button:focus-visible,
+input:focus-visible,
+.opt:focus-visible,
+.tabs button:focus-visible {
+  outline: 2px solid #ffdc7a;
+  outline-offset: 2px;
+}
+.btn:disabled,
+button[aria-disabled='true'] {
+  filter: grayscale(.35);
+  opacity: .48;
+  box-shadow: none !important;
+  transform: none !important;
+}
+.view {
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+}
+@media (max-width: 420px) {
+  .card, .sheet {
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .row { gap: 6px; }
+  input { min-height: 44px; }
+  .btn { min-height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
