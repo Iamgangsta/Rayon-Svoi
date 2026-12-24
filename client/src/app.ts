@@ -1195,9 +1195,7 @@ function showBuildingReady(type: string, level: number, upgrade: boolean) {
   const def = BUILDING_BY_ID[type];
   const layer = h('div', { class: 'yard-action-fx yard-action-fx--ready', role: 'status', 'aria-live': 'polite' },
     h('span', { class: 'yard-action-fx__icon' }, def?.icon ?? '🏠'),
-    h('b', null, upgrade ? 'УЛУЧШЕНИЕ ЗАВЕРШЕНО!' : 'ЗДАНИЕ ПОСТРОЕНО!'),
-    h('span', null, `${def?.name ?? 'Здание'} · уровень ${level}`),
-    h('i', { class: 'yard-action-fx__ring' }),
+    h('span', null, `${upgrade ? 'Улучшение завершено' : 'Построено'}: ${def?.name ?? 'Здание'} · ур. ${level}`),
   );
   document.body.append(layer);
   window.setTimeout(() => layer.remove(), 2300);
