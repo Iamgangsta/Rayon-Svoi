@@ -10,8 +10,8 @@ assert.ok(YARD_GRID.tileWidth > 0 && YARD_GRID.centerX > 0 && YARD_GRID.centerY 
 assert.match(scene, /add\.image\(YARD_BG\.width \/ 2, YARD_BG\.height \/ 2, 'yard_background'\)/, 'yard background must be a Phaser world object');
 assert.match(scene, /cam\.setZoom\(this\.dpr \* this\.fit \* this\.uz\)/, 'camera zoom must include DPR, fit, and user zoom');
 assert.match(scene, /cam\.centerOn\(YARD_BG\.width \/ 2 \+ this\.offX, YARD_BG\.height \/ 2 \+ this\.offY\)/, 'camera pan must move the shared world');
-assert.match(scene, /Phaser\.Math\.Clamp\(pinchStart\.zoom \* distance\(a, b\) \/ pinchStart\.distance, 0\.72, 2\.4\)/, 'pinch zoom must stay in the supported range');
+assert.match(scene, /Phaser\.Math\.Clamp\(pinchStart\.zoom \* distance\(a, b\) \/ pinchStart\.distance, 0\.48, 2\.4\)/, 'pinch zoom must stay in the supported range');
 assert.match(css, /\.main\s*\{[^}]*background-image:\s*none\s*!important/s, 'CSS must not render a second stationary courtyard background');
 assert.match(css, /touch-action:\s*none/, 'canvas must suppress browser touch gestures so Phaser owns pan/pinch');
 
-console.log('Yard camera contract passed: single Phaser background, shared camera transform, bounded pinch zoom, and mobile touch ownership.');
+console.log('Yard camera contract passed: single Phaser background, shared camera transform, wide-range pinch zoom, and mobile touch ownership.');
