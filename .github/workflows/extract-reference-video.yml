@@ -1,6 +1,10 @@
 name: Extract reference video frames
 
 on:
+  push:
+    paths:
+      - .github/workflows/extract-reference-video.yml
+      - "screenshots/ScreenRecording_12-24-2026 21-22-42_1.mp4"
   workflow_dispatch:
     inputs:
       video_path:
@@ -24,9 +28,9 @@ jobs:
       - name: Extract frames and contact sheet
         run: |
           mkdir -p extracted-frames
-          ffmpeg -hide_banner -loglevel error -i "${{ inputs.video_path }}" -vf "fps=1/${{ inputs.interval }},scale=360:-2" extracted-frames/frame-%03d.jpg
+          ffmpeg -hide_banner -loglevel error -i "${{ inputs.video_path || 'screenshots/ScreenRecording_12-24-2026 21-22-42_1.mp4' }}" -vf "fps=1/${{ inputs.interval || '1' }},scale=360:-2" extracted-frames/frame-%03d.jpg
           ffmpeg -hide_banner -loglevel error -pattern_type glob -i 'extracted-frames/*.jpg' -vf "tile=4x4:padding=12:margin=12" -frames:v 1 extracted-frames/contact-sheet.jpg
-          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "${{ inputs.video_path }}" > extracted-frames/duration.txt
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "screenshots/ScreenRecording_12-24-2026 21-22-42_1.mp4" > extracted-frames/duration.txt
       - uses: actions/upload-artifact@v4
         with:
           name: fomo-reference-frames
