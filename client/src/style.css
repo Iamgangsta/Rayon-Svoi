@@ -1273,3 +1273,35 @@ button[aria-disabled='true'] {
     transition-duration: .01ms !important;
   }
 }
+
+/* Construction state: readable, animated site card on compact mobile screens. */
+.sheet .card:has([data-finish]) {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(224, 169, 74, .55);
+  background: linear-gradient(135deg, rgba(35, 43, 57, .98), rgba(19, 24, 33, .98));
+}
+.sheet .card:has([data-finish])::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(180deg, #f3c56b, #b77c2c);
+  box-shadow: 0 0 12px rgba(243, 197, 107, .3);
+}
+.sheet [data-finish] {
+  display: inline-flex;
+  margin-top: 7px;
+  color: #f3c56b;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: .04em;
+  animation: build-clock-pulse 1.8s ease-in-out infinite;
+}
+@keyframes build-clock-pulse {
+  0%, 100% { opacity: .78; }
+  50% { opacity: 1; text-shadow: 0 0 9px rgba(243, 197, 107, .55); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet [data-finish] { animation: none; }
+}
