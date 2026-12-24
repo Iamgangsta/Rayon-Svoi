@@ -1183,7 +1183,13 @@ function showBuildStarted(name: string, upgrade: boolean) {
   document.body.append(layer);
   window.setTimeout(() => layer.remove(), 1700);
 }
+/** Keep reward/completion overlays from stacking over each other on small screens. */
+function clearGameCelebrations() {
+  document.querySelectorAll('.yard-action-fx--ready, .district-unlock, .reward-celebration').forEach((node) => node.remove());
+}
+
 function showBuildingReady(type: string, level: number, upgrade: boolean) {
+  clearGameCelebrations();
   const def = BUILDING_BY_ID[type];
   const layer = h('div', { class: 'yard-action-fx yard-action-fx--ready', role: 'status', 'aria-live': 'polite' },
     h('span', { class: 'yard-action-fx__icon' }, def?.icon ?? '🏠'),
@@ -1197,7 +1203,7 @@ function showBuildingReady(type: string, level: number, upgrade: boolean) {
 
 /** Task 31: highlight newly available district features after a confirmed level increase. */
 function showDistrictUnlocks(level: number) {
-  document.querySelector('.district-unlock')?.remove();
+  clearGameCelebrations();
   const detail = level === 2
     ? 'Территория района расширена до 6×6 клеток.'
     : level === 3
@@ -1216,6 +1222,7 @@ function showDistrictUnlocks(level: number) {
 
 /** Task 30: short visual reward celebration after server-confirmed quest claim. */
 function showRewardCelebration(reward: Cost, xp: number) {
+  clearGameCelebrations();
   const layer = h('div', { class: 'reward-celebration', role: 'status', 'aria-live': 'polite' },
     h('div', { class: 'reward-celebration__halo' }),
     h('div', { class: 'reward-celebration__title' }, 'ЗАДАНИЕ ВЫПОЛНЕНО!'),
