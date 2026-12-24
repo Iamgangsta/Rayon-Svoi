@@ -90,13 +90,18 @@ export function isStartCell(cell: number): boolean {
   return i >= from && i <= to && j >= from && j <= to;
 }
 export const START_CELLS: number[] = Array.from({ length: LIMITS.GRID_SIZE ** 2 }, (_, c) => c).filter(
-  isStartCell,
+  (cell) => isStartCell(cell) && !EXCLUDED_SET.has(cell),
 );
 export const TOTAL_CELLS = LIMITS.GRID_SIZE ** 2;
 
-/** Все клетки поля пригодны для строительства; исключённых клеток нет. */
-export const EXCLUDED_CELLS: readonly number[] = [];
-export const BUILDABLE_CELLS: readonly number[] = Array.from({ length: TOTAL_CELLS }, (_, c) => c);
+/** Крайние клетки исключены: они заходят на фоновые объекты/за край чистой площадки. Центральные 4x4 остаются стартовой зоной. */
+export const EXCLUDED_CELLS: readonly number[] = Array.from({ length: TOTAL_CELLS }, (_, c) => c).filter((cell) => {
+  const row = cellRow(cell);
+  const col = cellCol(cell);
+  return row === 0 || row === LIMITS.GRID_SIZE - 1 || col === 0 || col === LIMITS.GRID_SIZE - 1;
+});
+const EXCLUDED_SET: ReadonlySet<number> = new Set(EXCLUDED_CELLS);
+export const BUILDABLE_CELLS: readonly number[] = Array.from({ length: TOTAL_CELLS }, (_, c) => c).filter((c) => !EXCLUDED_SET.has(c));
 const BUILDABLE_SET: ReadonlySet<number> = new Set(BUILDABLE_CELLS);
 export const PURCHASABLE_CELLS = BUILDABLE_CELLS.length - START_CELLS.length;
 
@@ -106,7 +111,7 @@ export function isBuildableCell(cell: unknown): cell is number {
 }
 /** Причина исключения; для всех клеток — undefined */
 export function excludedCellReason(_cell: number): string | undefined {
-  return undefined;
+  return EXCLUDED_SET.has(_cell) ? 'Край двора / фоновые объекты' : undefined;
 }
 
 export function unlockedCellSet(_purchased: readonly number[]): Set<number> {
