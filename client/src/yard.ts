@@ -236,55 +236,10 @@ class YardScene extends Phaser.Scene {
   }
 
   private setupGestures() {
-    this.input.addPointer(1);
-    let downX = 0;
-    let downY = 0;
-    let moved = false;
-    let downOnBuilding = false;
-    let pinching = false;
-    let lastDist = 0;
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      downX = p.x;
-      downY = p.y;
-      moved = false;
-      downOnBuilding = (this.view?.buildings ?? []).some((b) =>
-        this.hitSprite(b.type, this.buildingCenter(b.cell), p.worldX, p.worldY),
-      );
-    });
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      const p1 = this.input.pointer1;
-      const p2 = this.input.pointer2;
-      if (p1.isDown && p2.isDown) {
-        const d = Phaser.Math.Distance.Between(p1.x, p1.y, p2.x, p2.y);
-        if (pinching && lastDist > 0) {
-          this.uz = Phaser.Math.Clamp(this.uz * (d / lastDist), 1, 2.6);
-          this.applyCamera();
-        }
-        pinching = true;
-        moved = true;
-        lastDist = d;
-        return;
-      }
-      pinching = false;
-      lastDist = 0;
-      if (!p.isDown) return;
-      const distance = Phaser.Math.Distance.Between(p.x, p.y, downX, downY);
-      if (!moved && distance < 14 * this.dpr) return;
-      moved = true;
-      // Одним пальцем, начавшим движение на здании, не таскаем весь двор:
-      // так обычное нажатие/свайп по зданию не выглядит как перемещение объекта.
-      if (downOnBuilding) return;
-      this.offX -= (p.x - p.prevPosition.x) / (this.dpr * this.fit * this.uz);
-      this.offY -= (p.y - p.prevPosition.y) / (this.dpr * this.fit * this.uz);
-      this.applyCamera();
-    });
+    // Фон двора — отдельный CSS-слой, Phaser рисует сетку поверх.
+    // Панорамирование/щипок камеры двигали только сетку, отрывая её от белых контуров.
+    // Фиксируем камеру относительно фона; оставляем тап для выбора клетки/здания.
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
-      const wasPinch = pinching;
-      if (!this.input.pointer1.isDown && !this.input.pointer2.isDown) {
-        pinching = false;
-        lastDist = 0;
-      }
-      if (moved || wasPinch) return;
       const cell = this.pick(p.worldX, p.worldY);
       this.selected = cell;
       this.h.onCell(cell);
