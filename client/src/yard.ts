@@ -157,13 +157,28 @@ class YardScene extends Phaser.Scene {
     this.load.once('complete', () => window.dispatchEvent(new CustomEvent('yard-load-progress', { detail: 1 })));
     // Фон, сетка и здания находятся в одной Phaser-сцене и двигаются камерой синхронно.
     this.load.image('yard_background', `${import.meta.env.BASE_URL}art/assets/courtyard-background.png`);
-    // Восемь отдельных файлов зданий (прозрачный фон), общая точка привязки и масштаб — см. art/buildingSprites.ts
+    // На первом входе загружаем только базовые спрайты. Изображения апгрейдов
+    // подтягиваются по запросу, когда игрок впервые видит здание нужного уровня.
     const base = `${import.meta.env.BASE_URL}art/assets/buildings/`;
     for (const [type, art] of Object.entries(BUILDING_SPRITES)) {
       this.load.image(`b_${type}`, base + art.file);
-      this.load.image(`b_${type}_l2`, base + art.file.replace('.png', '_l2.png'));
-      this.load.image(`b_${type}_l3`, base + art.file.replace('.png', '_l3.png'));
     }
+  }
+
+  private requestedTextures = new Set<string>();
+
+  /** Лениво подгружает только те уровни зданий, которые реально понадобились игроку. */
+  private ensureUpgradeTexture(type: string, level: number) {
+    if (level < 2 || level > 3) return;
+    const key = `b_${type}_l${level}`;
+    if (this.textures.exists(key) || this.requestedTextures.has(key)) return;
+    const art = BUILDING_SPRITES[type];
+    if (!art) return;
+    this.requestedTextures.add(key);
+    const file = art.file.replace('.png', `_l${level}.png`);
+    this.load.image(key, `${import.meta.env.BASE_URL}art/assets/buildings/` + file);
+    this.load.once(`filecomplete-image-${key}`, () => this.redraw());
+    if (!this.load.isLoading()) this.load.start();
   }
 
   create() {
@@ -832,6 +847,7 @@ class YardScene extends Phaser.Scene {
         const art = BUILDING_SPRITES[b.type];
         const visualLevel = Math.max(1, Math.min(3, b.level));
         const key = visualLevel >= 3 ? `b_${b.type}_l3` : visualLevel === 2 ? `b_${b.type}_l2` : `b_${b.type}`;
+        this.ensureUpgradeTexture(b.type, visualLevel);
         const under = b.finishAt !== null; // идёт стройка или улучшение (таймер сервера)
         const isNew = under && b.level < 1; // стройка с нуля
         const upgrading = under && b.level >= 1; // улучшение стоящего здания
