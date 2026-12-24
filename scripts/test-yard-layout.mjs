@@ -71,8 +71,7 @@ assert.ok(gridCenters.every(({ x, y }) => x >= 0 && x <= YARD_BG.width && y >= 0
 console.log(`Grid/background geometry verified: ${YARD_BG.width}×${YARD_BG.height}, center ${YARD_GRID.centerX},${YARD_GRID.centerY}, tile ${YARD_GRID.tileWidth}.`);
 
 
-// Art pipeline regression guard: every registered building and upgrade sprite must
-// exist, use the common transparent canvas, and agree with the generated manifest.
+// Art pipeline regression guard: validate the catalog and its manifest without brittle multiline regex parsing.
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -81,7 +80,11 @@ const artSource = await readFile(new URL('../client/src/art/buildingSprites.ts',
 const manifest = JSON.parse(await readFile(join(root, 'manifest.json'), 'utf8'));
 assert.deepEqual(manifest.canvas, { width: 288, height: 360 }, 'building sprite canvas must remain the shared 288×360 transparent artboard');
 assert.deepEqual(manifest.anchor, { x: 144, y: 282 }, 'sprite anchor must match the in-game shared placement anchor');
-const registered = artSource.split('\\n').flatMap((line) => {\n  const match = line.match(/^\\s{2}(\\w+): \\{ file: '([^']+)', bounds: \\{ x0: (\\d+), y0: (\\d+), x1: (\\d+), y1: (\\d+) \\} \\},?$/);\n  return match ? [match] : [];\n});
+
+const catalogStart = artSource.indexOf('export const BUILDING_SPRITES');
+assert.ok(catalogStart >= 0, 'building sprite catalog export must exist');
+const catalog = artSource.slice(catalogStart);
+const registered = [...catalog.matchAll(/^\s{2}(\w+):\s*\{\s*file:\s*'([^']+)'\s*,\s*bounds:\s*\{\s*x0:\s*(\d+)\s*,\s*y0:\s*(\d+)\s*,\s*x1:\s*(\d+)\s*,\s*y1:\s*(\d+)\s*\}\s*\}\s*,?$/gm)];
 assert.equal(registered.length, 8, 'all eight core building types must have registered art');
 assert.equal(Object.keys(manifest.sprites).length, 8, 'art manifest must contain all eight core buildings');
 for (const [, type, file, x0, y0, x1, y1] of registered) {
