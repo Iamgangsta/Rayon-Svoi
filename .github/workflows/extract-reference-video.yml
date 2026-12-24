@@ -18,19 +18,26 @@ on:
 
 permissions:
   contents: read
-  actions: write
 
 jobs:
   extract:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract frames and contact sheet
+      - name: Install FFmpeg
         run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Extract frames and contact sheet
+        shell: bash
+        run: |
+          VIDEO_PATH="${{ github.event.inputs.video_path || 'screenshots/ScreenRecording_12-24-2026 21-22-42_1.mp4' }}"
+          INTERVAL="${{ github.event.inputs.interval || '1' }}"
+          test -f "$VIDEO_PATH" || { echo "Video not found: $VIDEO_PATH"; find screenshots -maxdepth 1 -type f; exit 1; }
           mkdir -p extracted-frames
-          ffmpeg -hide_banner -loglevel error -i "${{ inputs.video_path || 'screenshots/ScreenRecording_12-24-2026 21-22-42_1.mp4' }}" -vf "fps=1/${{ inputs.interval || '1' }},scale=360:-2" extracted-frames/frame-%03d.jpg
-          ffmpeg -hide_banner -loglevel error -pattern_type glob -i 'extracted-frames/*.jpg' -vf "tile=4x4:padding=12:margin=12" -frames:v 1 extracted-frames/contact-sheet.jpg
-          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "screenshots/ScreenRecording_12-24-2026 21-22-42_1.mp4" > extracted-frames/duration.txt
+          ffmpeg -y -hide_banner -loglevel error -i "$VIDEO_PATH" -vf "fps=1/$INTERVAL,scale=360:-2" extracted-frames/frame-%03d.jpg
+          ffmpeg -y -hide_banner -loglevel error -pattern_type glob -i 'extracted-frames/frame-*.jpg' -vf "tile=4x4:padding=12:margin=12" -frames:v 1 extracted-frames/contact-sheet.jpg
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$VIDEO_PATH" > extracted-frames/duration.txt
       - uses: actions/upload-artifact@v4
         with:
           name: fomo-reference-frames
