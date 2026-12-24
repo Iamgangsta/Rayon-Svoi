@@ -81,7 +81,7 @@ const artSource = await readFile(new URL('../client/src/art/buildingSprites.ts',
 const manifest = JSON.parse(await readFile(join(root, 'manifest.json'), 'utf8'));
 assert.deepEqual(manifest.canvas, { width: 288, height: 360 }, 'building sprite canvas must remain the shared 288×360 transparent artboard');
 assert.deepEqual(manifest.anchor, { x: 144, y: 282 }, 'sprite anchor must match the in-game shared placement anchor');
-const registered = [...artSource.matchAll(/^\\s{2}(\\w+): \\{ file: '([^']+)', bounds: \\{ x0: (\\d+), y0: (\\d+), x1: (\\d+), y1: (\\d+) \\} \\},$/gm)];
+const registered = [...artSource.matchAll(/^\\s{2}(\\w+): \\{ file: '([^']+)', bounds: \\{ x0: (\\d+), y0: (\\d+), x1: (\\d+), y1: (\\d+) \\} \\},?$/gm)];
 assert.equal(registered.length, 8, 'all eight core building types must have registered art');
 assert.equal(Object.keys(manifest.sprites).length, 8, 'art manifest must contain all eight core buildings');
 for (const [, type, file, x0, y0, x1, y1] of registered) {
