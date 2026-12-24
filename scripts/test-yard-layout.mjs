@@ -69,3 +69,32 @@ const gridCenters = Array.from({ length: n * n }, (_, cell) => {
 assert.ok(gridCenters.every(({ x, y }) => x >= 0 && x <= YARD_BG.width && y >= 0 && y <= YARD_BG.height),
   'all isometric cell centers must remain within the background coordinate space');
 console.log(`Grid/background geometry verified: ${YARD_BG.width}×${YARD_BG.height}, center ${YARD_GRID.centerX},${YARD_GRID.centerY}, tile ${YARD_GRID.tileWidth}.`);
+
+
+// Art pipeline regression guard: every registered building and upgrade sprite must
+// exist, use the common transparent canvas, and agree with the generated manifest.
+import { readFile, stat } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = fileURLToPath(new URL('../client/public/art/assets/buildings/', import.meta.url));
+const artSource = await readFile(new URL('../client/src/art/buildingSprites.ts', import.meta.url), 'utf8');
+const manifest = JSON.parse(await readFile(join(root, 'manifest.json'), 'utf8'));
+assert.deepEqual(manifest.canvas, { width: 288, height: 360 }, 'building sprite canvas must remain the shared 288×360 transparent artboard');
+assert.deepEqual(manifest.anchor, { x: 144, y: 282 }, 'sprite anchor must match the in-game shared placement anchor');
+const registered = [...artSource.matchAll(/^\\s{2}(\\w+): \\{ file: '([^']+)', bounds: \\{ x0: (\\d+), y0: (\\d+), x1: (\\d+), y1: (\\d+) \\} \\},$/gm)];
+assert.equal(registered.length, 8, 'all eight core building types must have registered art');
+assert.equal(Object.keys(manifest.sprites).length, 8, 'art manifest must contain all eight core buildings');
+for (const [, type, file, x0, y0, x1, y1] of registered) {
+  assert.ok(manifest.sprites[type], `manifest missing ${type}`);
+  assert.equal(manifest.sprites[type].file, file, `manifest filename mismatch for ${type}`);
+  assert.deepEqual(manifest.sprites[type].bounds, { x0: Number(x0), y0: Number(y0), x1: Number(x1), y1: Number(y1) }, `sprite bounds mismatch for ${type}`);
+  for (const variant of ['', '_l2', '_l3']) {
+    const asset = join(root, file.replace('.png', `${variant}.png`));
+    await stat(asset);
+    const png = await readFile(asset);
+    assert.equal(png.toString('ascii', 1, 4), 'PNG', `${type}${variant} must be a PNG`);
+    assert.equal(png.readUInt32BE(16), manifest.canvas.width, `${type}${variant} width must match the shared artboard`);
+    assert.equal(png.readUInt32BE(20), manifest.canvas.height, `${type}${variant} height must match the shared artboard`);
+  }
+}
+console.log('Building art checks passed: 8 types × 3 levels, all PNGs present, shared canvas/anchor and manifest bounds consistent.');
