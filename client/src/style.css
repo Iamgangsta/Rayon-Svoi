@@ -1135,3 +1135,11 @@ input { background:#171b22;border-color:#656d7b; }
 @media (max-width: 600px) {
   .yardtitle { display: none !important; }
 }
+
+
+/* Camera sync fix: courtyard art is rendered by Phaser with the grid/buildings.
+   Keep CSS transparent so a second, stationary background cannot drift underneath. */
+.main {
+  background-color: #18202a !important;
+  background-image: none !important;
+}
