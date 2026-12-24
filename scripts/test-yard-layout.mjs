@@ -47,3 +47,25 @@ for (const first of validAnchors) {
 
 assert.ok(START_CELLS.some((cell) => canPlaceBuildingAt(cell, [], [])), 'tutorial must have at least one legal placement in starter area');
 console.log(`Yard layout checks passed: ${BUILDABLE_CELLS.length} buildable cells, ${START_CELLS.length} starter cells, all 2x2 footprints and pairwise collisions verified.`);
+
+
+// Geometry regression guard: the isometric grid is anchored in the same source-image
+// coordinate space as Phaser's courtyard background (not CSS viewport coordinates).
+import { YARD_BG, YARD_GRID } from '../shared/src/yardLayout.ts';
+assert.equal(YARD_BG.width, 1672, 'courtyard art width must match the source background');
+assert.equal(YARD_BG.height, 941, 'courtyard art height must match the source background');
+assert.ok(YARD_GRID.centerX > 0 && YARD_GRID.centerX < YARD_BG.width, 'grid center X must be inside background');
+assert.ok(YARD_GRID.centerY > 0 && YARD_GRID.centerY < YARD_BG.height, 'grid center Y must be inside background');
+assert.ok(YARD_GRID.tileWidth >= 120 && YARD_GRID.tileWidth <= 200, 'grid tile width should stay in the intended visual range');
+const half = YARD_GRID.tileWidth / 2;
+const halfHeight = half / 2;
+const gridCenters = Array.from({ length: n * n }, (_, cell) => {
+  const i = Math.floor(cell / n), j = cell % n;
+  return {
+    x: YARD_GRID.centerX + ((i - j) * YARD_GRID.tileWidth) / 2,
+    y: YARD_GRID.centerY + ((i + j - (n - 1)) * halfHeight) / 2,
+  };
+});
+assert.ok(gridCenters.every(({ x, y }) => x >= 0 && x <= YARD_BG.width && y >= 0 && y <= YARD_BG.height),
+  'all isometric cell centers must remain within the background coordinate space');
+console.log(`Grid/background geometry verified: ${YARD_BG.width}×${YARD_BG.height}, center ${YARD_GRID.centerX},${YARD_GRID.centerY}, tile ${YARD_GRID.tileWidth}.`);
