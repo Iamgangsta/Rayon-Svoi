@@ -555,6 +555,9 @@ class YardScene extends Phaser.Scene {
         if (lv === 0) this.diamond(c, 0.94, 0x8c969e, 0.035, 0xd5dce2, 0, 0.08, 0.8);
         else if (lv === 2) this.diamond(c, 0.94, 0x7f8b91, 0.13, 0xeee5ce, 0, 0.22, 1.15);
         else this.diamond(c, 0.94, 0xb58a36, 0.20, 0xffd166, 0, 0.34, 1.15);
+        // Ненавязчивая заливка выбранной клетки делает тап заметным даже на яркой
+        // текстуре асфальта; золотой контур поверх зданий остаётся главным маркером.
+        if (this.selected === cell) this.diamond(c, 1.02, 0xffc933, 0.16, 0xffe29a, 0, 0.34, 1.2);
         if (this.styleOf(cell).contour) this.diamond(c, 0.72, 0xfff4d6, 0.07);
         else if (this.styleOf(cell).highlight) this.diamond(c, 0.72, 0xffc933, 0.12);
       }
