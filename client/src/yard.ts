@@ -242,7 +242,7 @@ class YardScene extends Phaser.Scene {
     // Камера двигает фон, сетку и здания вместе — все объекты находятся в Phaser world.
     const active = new Map<number, { x: number; y: number }>();
     let dragStart: { x: number; y: number; offX: number; offY: number } | null = null;
-    let pinchStart: { distance: number; zoom: number } | null = null;
+    let pinchStart: { distance: number; zoom: number; worldX: number; worldY: number } | null = null;
     let moved = false;
     const distance = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
     const points = () => [...active.values()];
@@ -256,7 +256,16 @@ class YardScene extends Phaser.Scene {
         pinchStart = null;
       } else if (active.size === 2) {
         const [a, b] = points();
-        pinchStart = { distance: Math.max(1, distance(a, b)), zoom: this.uz };
+        const midX = (a.x + b.x) / 2;
+        const midY = (a.y + b.y) / 2;
+        // Keep the world point beneath the pinch midpoint anchored as zoom changes.
+        // This makes zoom feel natural instead of pulling the courtyard toward screen center.
+        pinchStart = {
+          distance: Math.max(1, distance(a, b)),
+          zoom: this.uz,
+          worldX: YARD_BG.width / 2 + this.offX + (midX - this.L / 2) / (this.fit * this.uz),
+          worldY: YARD_BG.height / 2 + this.offY + (midY - this.Hh / 2) / (this.fit * this.uz),
+        };
         dragStart = null;
       }
     });
@@ -266,9 +275,16 @@ class YardScene extends Phaser.Scene {
       active.set(p.id, { x: p.x / this.dpr, y: p.y / this.dpr });
       if (active.size >= 2 && pinchStart) {
         const [a, b] = points();
+        const midX = (a.x + b.x) / 2;
+        const midY = (a.y + b.y) / 2;
         const next = Phaser.Math.Clamp(pinchStart.zoom * distance(a, b) / pinchStart.distance, 0.72, 2.4);
         if (Math.abs(next - this.uz) > 0.002) {
-          this.uz = next; moved = true; this.applyCamera(); this.redraw();
+          this.uz = next;
+          this.offX = pinchStart.worldX - (midX - this.L / 2) / (this.fit * next) - YARD_BG.width / 2;
+          this.offY = pinchStart.worldY - (midY - this.Hh / 2) / (this.fit * next) - YARD_BG.height / 2;
+          moved = true;
+          this.applyCamera();
+          this.redraw();
         }
       } else if (active.size === 1 && dragStart) {
         const pt = points()[0], dx = pt.x - dragStart.x, dy = pt.y - dragStart.y;
