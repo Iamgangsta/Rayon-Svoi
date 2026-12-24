@@ -195,7 +195,31 @@ function initTelegram() {
 }
 
 // ---------- старт ----------
+function showLoadingSplash() {
+  const overlay = document.createElement('div');
+  overlay.id = 'game-loading';
+  overlay.innerHTML = '<div class="loading-mark"><span>РАЙОН</span><b>СВОИ</b></div><p class="loading-caption">Загружаем твой двор…</p><div class="loading-track"><i id="loading-progress"></i></div><small id="loading-percent">0%</small>';
+  document.body.append(overlay);
+  window.addEventListener('yard-load-progress', (event) => {
+    const progress = Math.max(0, Math.min(100, Math.round((event as CustomEvent<number>).detail * 100)));
+    const bar = document.getElementById('loading-progress');
+    const label = document.getElementById('loading-percent');
+    if (bar) bar.style.width = `${progress}%`;
+    if (label) label.textContent = `${progress}%`;
+  });
+  window.addEventListener('yard-load-ready', () => {
+    const bar = document.getElementById('loading-progress');
+    const label = document.getElementById('loading-percent');
+    if (bar) bar.style.width = '100%';
+    if (label) label.textContent = '100%';
+    overlay.classList.add('loading-done');
+    window.setTimeout(() => overlay.remove(), 260);
+  }, { once: true });
+  return overlay;
+}
+
 export async function startApp() {
+  const loadingSplash = showLoadingSplash();
   initTelegram();
   try {
     const initData: string = tg?.initData ?? '';
@@ -212,7 +236,10 @@ export async function startApp() {
     setToken(res.token);
     setState(res.state);
     route();
+    if (!res.state.district) { loadingSplash.classList.add('loading-done'); window.setTimeout(() => loadingSplash.remove(), 260); }
   } catch (e) {
+    loadingSplash.classList.add('loading-done');
+    window.setTimeout(() => loadingSplash.remove(), 260);
     clear(root);
     root.append(
       h(
