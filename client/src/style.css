@@ -1070,3 +1070,40 @@ input { background:#171b22;border-color:#656d7b; }
   }
   .collect-all::after { content: '⇩'; font-size: 19px; line-height: 1; }
 }
+
+
+/* Task 47: keep achievement banners at the top so building cards and yard taps remain usable. */
+.yard-action-fx,
+.district-unlock,
+.reward-celebration {
+  top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
+  left: 50% !important;
+  width: min(320px, calc(100vw - 24px)) !important;
+  min-width: 0 !important;
+  max-width: calc(100vw - 24px) !important;
+  box-sizing: border-box !important;
+  padding: 10px 13px !important;
+  border-radius: 12px !important;
+  transform: translateX(-50%) !important;
+  pointer-events: none !important;
+  animation: yard-banner-in .22s ease-out both !important;
+}
+.yard-action-fx { gap: 4px !important; }
+.yard-action-fx__icon { font-size: 23px !important; }
+.yard-action-fx b,
+.district-unlock__eyebrow,
+.reward-celebration__title { font-size: 10px !important; letter-spacing: .8px !important; }
+.yard-action-fx span:not(.yard-action-fx__icon),
+.district-unlock__detail,
+.reward-celebration__items { font-size: 12px !important; line-height: 1.3 !important; }
+.district-unlock__badge { font-size: 22px !important; }
+.district-unlock__title { margin-top: 2px !important; font-size: 17px !important; }
+.reward-celebration__items { margin-top: 4px !important; }
+.yard-action-fx__ring,
+.district-unlock__glow,
+.reward-celebration__halo,
+.reward-celebration__spark { display: none !important; }
+@keyframes yard-banner-in {
+  from { opacity: 0; transform: translate(-50%, -8px) !important; }
+  to { opacity: 1; transform: translate(-50%, 0) !important; }
+}
