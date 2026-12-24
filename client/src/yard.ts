@@ -240,6 +240,9 @@ class YardScene extends Phaser.Scene {
     // Панорамирование/щипок камеры двигали только сетку, отрывая её от белых контуров.
     // Фиксируем камеру относительно фона; оставляем тап для выбора клетки/здания.
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
+      // Drag/pan gesture is not a tap: do not accidentally open a cell sheet
+      // when the finger/mouse is released after moving across the yard.
+      if (p.getDistance() > 12) return;
       const cell = this.pick(p.worldX, p.worldY);
       this.selected = cell;
       this.h.onCell(cell);
