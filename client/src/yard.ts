@@ -280,7 +280,7 @@ class YardScene extends Phaser.Scene {
         const [a, b] = points();
         const midX = (a.x + b.x) / 2;
         const midY = (a.y + b.y) / 2;
-        const next = Phaser.Math.Clamp(pinchStart.zoom * distance(a, b) / pinchStart.distance, 0.72, 2.4);
+        const next = Phaser.Math.Clamp(pinchStart.zoom * distance(a, b) / pinchStart.distance, 0.48, 2.4);
         if (Math.abs(next - this.uz) > 0.002) {
           this.uz = next;
           this.offX = pinchStart.worldX - (midX - this.L / 2) / (this.fit * next) - YARD_BG.width / 2;
