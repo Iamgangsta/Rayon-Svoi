@@ -6,5 +6,13 @@ export const YARD_BG = { width: 1672, height: 941 };
 // Mobile visual QA showed the playable paving still left a margin at the top/bottom;
 // a small additional scale increase brings the outer diamonds closer to the yard contour.
 export const YARD_GRID = { centerX: 796, centerY: 516, tileWidth: 164 };
-/** Clean background has no excluded construction cells. */
-export const EXCLUDED_CELL_REASONS: Readonly<Record<number, string>> = {};
+/** Outer ring is outside the playable paved area / overlaps background scenery. */
+export const EXCLUDED_CELL_REASONS: Readonly<Record<number, string>> = Object.fromEntries(
+  Array.from({ length: 64 }, (_, cell) => {
+    const row = Math.floor(cell / 8);
+    const col = cell % 8;
+    return row === 0 || row === 7 || col === 0 || col === 7
+      ? [cell, 'Край двора / фоновые объекты']
+      : null;
+  }).filter((entry): entry is [number, string] => entry !== null),
+);
