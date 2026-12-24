@@ -145,10 +145,12 @@ function setState(s: StateDTO) {
   const previousBuildings = state?.district?.buildings ?? [];
   state = s;
   // Task 32-33: announce construction/upgrade completion only on confirmed state transitions.
+  let buildingCompleted = false;
   if (previousBuildings.length && s.district) {
     for (const next of s.district.buildings) {
       const prevBuilding = previousBuildings.find((b) => b.id === next.id);
       if (prevBuilding?.buildFinishAt && !next.buildFinishAt && next.level > prevBuilding.level) {
+        buildingCompleted = true;
         showBuildingReady(next.type, next.level, next.level > 1);
       }
     }
@@ -159,7 +161,7 @@ function setState(s: StateDTO) {
     showDistrictUnlocks(s.district.level);
   }
   // этап обучения засчитывает сервер; игроку показываем короткое уведомление, следующий этап откроется сам
-  if (prev !== undefined && s.tutorial && s.tutorial.stage > prev) {
+  if (prev !== undefined && s.tutorial && s.tutorial.stage > prev && !buildingCompleted) {
     const done = TUTORIAL_STAGES[prev - 1];
     if (done) {
       // престиж берём из настоящей механики здания, а не из текста
