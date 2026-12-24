@@ -607,6 +607,8 @@ function switchTab(t: Tab) {
   tab = t;
   renderNav();
   const isYard = t === 'yard';
+  // HUD двора не должен перекрывать самостоятельные экраны меню.
+  root.querySelector('.main')?.classList.toggle('is-yard', isYard);
   // не display:none — иначе Phaser теряет размер холста (0x0) и двор пропадает после смены вкладки
   yardEl.classList.toggle('ghost', !isYard);
   updateTitle();
