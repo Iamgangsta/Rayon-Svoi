@@ -1089,6 +1089,28 @@ input { background:#171b22;border-color:#656d7b; }
   animation: yard-banner-in .22s ease-out both !important;
 }
 .yard-action-fx { gap: 4px !important; }
+.yard-action-fx--ready {
+  top: calc(env(safe-area-inset-top, 0px) + 54px) !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: max-content !important;
+  max-width: calc(100vw - 28px) !important;
+  min-height: 0 !important;
+  padding: 7px 12px !important;
+  border-width: 1px !important;
+  border-radius: 999px !important;
+  gap: 8px !important;
+  white-space: nowrap !important;
+}
+.yard-action-fx--ready .yard-action-fx__icon { font-size: 17px !important; flex: 0 0 auto !important; }
+.yard-action-fx--ready > span:not(.yard-action-fx__icon) {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+}
 .yard-action-fx__icon { font-size: 23px !important; }
 .yard-action-fx b,
 .district-unlock__eyebrow,
