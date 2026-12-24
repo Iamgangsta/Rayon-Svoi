@@ -220,6 +220,10 @@ class YardScene extends Phaser.Scene {
     }
     this.layout();
     this.scale.on('resize', () => {
+      // Telegram/iOS can change the WebView height after the first frame.
+      // Re-fit the playable yard to the *new* viewport instead of keeping
+      // the zoom calculated for the old, shorter canvas (which leaves bars).
+      this.autoFitted = false;
       this.layout();
       this.applyCamera();
       this.redraw();
