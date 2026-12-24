@@ -17,7 +17,7 @@ export const START_RESOURCES: Record<ResourceId, number> = {
 };
 
 export const LIMITS = {
-  GRID_SIZE: 8, // поле 8x8 = 64 клетки; свободны центральные 4x4, остальные покупаются
+  GRID_SIZE: 8, // сетка 8x8; крайний ряд исключён, строительная площадка — внутренние 6x6
   RESOURCE_CAP: 1_000_000,
   DISTRICT_NAME_MIN: 3,
   DISTRICT_NAME_MAX: 20,
@@ -80,7 +80,7 @@ export const cellIndex = (row: number, col: number): number => row * LIMITS.GRID
 export const isValidCell = (cell: unknown): cell is number =>
   typeof cell === 'number' && Number.isInteger(cell) && cell >= 0 && cell < LIMITS.GRID_SIZE ** 2;
 
-/** Бесплатная стартовая клетка (центр поля) */
+/** Бесплатная стартовая клетка (центральная зона 4x4 внутри доступной площадки) */
 export function isStartCell(cell: number): boolean {
   if (!isValidCell(cell)) return false;
   const from = (LIMITS.GRID_SIZE - START_SIDE) / 2;
@@ -94,7 +94,7 @@ export const START_CELLS: number[] = Array.from({ length: LIMITS.GRID_SIZE ** 2 
 );
 export const TOTAL_CELLS = LIMITS.GRID_SIZE ** 2;
 
-/** Крайние клетки исключены: они заходят на фоновые объекты/за край чистой площадки. Центральные 4x4 остаются стартовой зоной. */
+/** Крайний ряд/столбец исключены: сетка не должна попадать на машину, гараж и края мощения. */
 export const EXCLUDED_CELLS: readonly number[] = Array.from({ length: TOTAL_CELLS }, (_, c) => c).filter((cell) => {
   const row = cellRow(cell);
   const col = cellCol(cell);
