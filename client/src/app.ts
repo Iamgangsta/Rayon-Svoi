@@ -183,12 +183,21 @@ function setState(s: StateDTO) {
 // ---------- Telegram ----------
 const tg = (window as any).Telegram?.WebApp;
 function initTelegram() {
+  const syncViewport = () => {
+    const height = tg?.viewportHeight || window.visualViewport?.height || window.innerHeight;
+    document.documentElement.style.setProperty('--app-height', `${Math.round(height)}px`);
+  };
+  syncViewport();
+  window.addEventListener('resize', syncViewport);
+  window.visualViewport?.addEventListener('resize', syncViewport);
   try {
     tg?.ready();
     tg?.expand();
+    tg?.onEvent?.('viewportChanged', syncViewport);
     tg?.setHeaderColor?.('#1d2029');
-    tg?.setBackgroundColor?.('#14161c');
+    tg?.setBackgroundColor?.('#10131a');
     tg?.disableVerticalSwipes?.();
+    syncViewport();
   } catch {
     /* вне Telegram */
   }
