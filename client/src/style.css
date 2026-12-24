@@ -1129,3 +1129,9 @@ input { background:#171b22;border-color:#656d7b; }
   from { opacity: 0; transform: translate(-50%, -8px) !important; }
   to { opacity: 1; transform: translate(-50%, 0) !important; }
 }
+
+
+/* Task 48: the district title duplicates the mobile player card and collides with the tutorial panel. */
+@media (max-width: 600px) {
+  .yardtitle { display: none !important; }
+}
