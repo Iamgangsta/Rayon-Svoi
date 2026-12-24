@@ -73,6 +73,8 @@ jobs:
           exit 1
       - name: Verify courtyard placement rules
         run: node --experimental-strip-types scripts/test-yard-layout.mjs
+      - name: Guard yard camera and background sync
+        run: node --experimental-strip-types scripts/test-yard-camera-contract.mjs
       - name: Run mobile browser checks
         run: node scripts/e2e-mobile.cjs
         env:
