@@ -43,6 +43,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Typecheck and build workspace
+        run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - name: Start API
         run: |
