@@ -1349,3 +1349,80 @@ html, body { min-height: 100%; background: #10131a; }
 @supports (height: 100svh) {
   #app { min-height: 100svh; }
 }
+
+
+/* Viewport + full-canvas correction: keep the yard canvas edge-to-edge on iOS/Telegram. */
+html, body {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: #10131a;
+}
+#app {
+  width: 100%;
+  height: var(--app-height, 100dvh);
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+.main { min-height: 0; }
+#yard {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #10131a;
+}
+#yard canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* The title artwork is a wide 2.8:1 composition: never crop/zoom it on a phone.
+   A blurred cover fills the spare space while the complete artwork stays contained. */
+.welcome-screen {
+  height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  background: #10131a;
+  isolation: isolate;
+}
+.welcome-screen::before,
+#game-loading::before {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  background: url('/art/title-backdrop.webp') center center / cover no-repeat;
+  filter: blur(18px) brightness(.42);
+  transform: scale(1.05);
+  z-index: -2;
+}
+.welcome-screen::after,
+#game-loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url('/art/title-backdrop.webp') center center / contain no-repeat;
+  pointer-events: none;
+  z-index: -1;
+}
+.welcome-shade { z-index: 0; }
+.welcome-content { z-index: 1; }
+
+#game-loading {
+  height: var(--app-height, 100dvh);
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: #10131a;
+}
+#game-loading > * { position: relative; z-index: 1; }
+#game-loading .loading-mark { display: none; }
+#game-loading .loading-caption {
+  margin-top: auto;
+  padding-top: 12px;
+}
+#game-loading .loading-track { flex: 0 0 7px; }
+#loading-percent { margin-bottom: max(8px, env(safe-area-inset-bottom)); }
