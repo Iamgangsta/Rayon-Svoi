@@ -496,7 +496,7 @@ class YardScene extends Phaser.Scene {
     }
     // Тонкая сетка только на открытых и доступных к покупке участках.
     const edgeStyle = (lv: number): [number, number] =>
-      lv === 2 ? [0xfff0d1, 0.34] : lv === 1 ? [0xffd166, 0.42] : [0xd5dce2, 0.10];
+      lv === 2 ? [0xfff0d1, 0.62] : lv === 1 ? [0xffd166, 0.72] : [0xe2e8ef, 0.22];
     const seg = (a: Pt, b: Pt, lv: number) => {
       if (lv < 0) return; // между двумя клетками, не входящими в сетку, линии нет
       const [col, al] = edgeStyle(lv);
