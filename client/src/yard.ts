@@ -123,6 +123,7 @@ class YardScene extends Phaser.Scene {
   private gfx!: Phaser.GameObjects.Graphics; // земля, плитки, декор, тени выделения (под зданиями)
   private fx!: Phaser.GameObjects.Graphics; // полосы, значки уровня, рамки (поверх зданий)
   private ambient!: Phaser.GameObjects.Graphics; // лёгкая атмосферная анимация: пылинки и пролетающие птицы
+  private ambientLastDraw = 0; // ограничиваем частоту перерисовки атмосферного слоя ~8 FPS
   private sprites: Phaser.GameObjects.Image[] = []; // по одному на клетку: единственный источник картинки здания
   private scaf: Phaser.GameObjects.Graphics[] = []; // леса: стоят вровень со зданием своей клетки
   private coins: Phaser.GameObjects.Text[] = [];
@@ -385,9 +386,11 @@ class YardScene extends Phaser.Scene {
       this.acc = 0;
       this.redraw();
     }
-    // Ненавязчивая жизнь двора: солнечная пыль и редкие силуэты птиц.
-    // Рисуем в координатах мира — эффект движется вместе с камерой, не мешая кликам по зданиям.
-    if (this.ambient) {
+    // Атмосферный слой обновляем отдельно от игрового кадра: 8 раз/сек достаточно
+    // для плавного движения пыли и птиц, а очистка/перерисовка Graphics каждый кадр
+    // создаёт лишнюю нагрузку на мобильные устройства.
+    if (this.ambient && time - this.ambientLastDraw >= 120) {
+      this.ambientLastDraw = time;
       const g = this.ambient;
       g.clear();
       const w = YARD_BG.width;
