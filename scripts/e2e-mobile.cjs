@@ -154,15 +154,17 @@ async function seedRival() {
     await page.click('.sheet .opt >> nth=0 >> text=Построить');
     await page.waitForTimeout(1200);
     await shot('3-constructing');
+    // Проверяем списание сразу после серверного подтверждения старта стройки,
+    // до завершения таймера и возможного производства ресурсов.
+    ok(
+      (await page.locator('.topbar .res >> nth=0').innerText()).includes('400'),
+      'ресурсы списаны (500 → 400)',
+    );
     // На первом устройстве фиксируем готовое здание, а не только таймер стройки.
     if (d.name === 'iPhone SE') {
       await page.waitForTimeout(31000);
       await shot('4-kiosk-complete');
     }
-    ok(
-      (await page.locator('.topbar .res >> nth=0').innerText()).includes('400'),
-      'ресурсы списаны (500 → 400)',
-    );
 
     // вкладки
     for (const [i, nm] of [
