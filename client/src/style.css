@@ -151,6 +151,15 @@ input:focus {
 }
 #yard canvas {
   display: block;
+  /* Keep one- and two-finger gestures inside the game camera on mobile Safari/Telegram. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+#yard canvas:active {
+  cursor: grabbing;
 }
 .hidden {
   display: none !important;
@@ -1134,4 +1143,46 @@ input { background:#171b22;border-color:#656d7b; }
 /* Task 48: the district title duplicates the mobile player card and collides with the tutorial panel. */
 @media (max-width: 600px) {
   .yardtitle { display: none !important; }
+}
+
+
+/* Camera sync fix: courtyard art is rendered by Phaser with the grid/buildings.
+   Keep CSS transparent so a second, stationary background cannot drift underneath. */
+.main {
+  background-color: #18202a !important;
+  background-image: none !important;
+}
+
+
+/* Task 49: extra-tight HUD on narrow phones; preserve the courtyard's usable center. */
+@media (max-width: 380px) {
+  .hud-player {
+    width: 40% !important;
+    max-width: 132px;
+    padding: 3px 5px !important;
+    gap: 3px !important;
+  }
+  .hud-avatar { flex-basis: 25px !important; height: 28px !important; font-size: 17px !important; }
+  .hud-player-info b, .hud-player-info span { font-size: 8px !important; }
+  .hud-quests, .hud-quests.tutorial {
+    top: 48px !important;
+    width: min(132px, 40%) !important;
+    padding: 4px 5px !important;
+    gap: 2px !important;
+  }
+  .tut-title { font-size: 10px !important; }
+  .tut-step { font-size: 7px !important; }
+  .tut-go { min-height: 23px !important; padding: 3px 6px !important; font-size: 9px !important; }
+  .hud-prestige {
+    width: 38% !important;
+    max-width: 126px;
+    padding: 3px 5px !important;
+  }
+  .hud-prestige strong { font-size: 12px !important; }
+  .hud-gang-cta {
+    width: min(126px, 38%) !important;
+    min-height: 31px !important;
+    padding: 3px 5px !important;
+  }
+  .hud-free { max-width: 38%; }
 }
