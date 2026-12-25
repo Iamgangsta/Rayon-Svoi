@@ -1668,12 +1668,7 @@ html, body {
   background: radial-gradient(ellipse at 50% 35%, #26384a 0%, #111923 58%, #070b11 100%) !important;
   overflow: hidden !important;
 }
-#game-loading::before,
-#game-loading::after {
-  content: none !important;
-  display: none !important;
-  background-image: none !important;
-}
+/* Removed obsolete rule that hid the loading artwork pseudo-elements. */
 #game-loading .loading-mark {
   display: flex !important;
   flex-direction: column !important;
