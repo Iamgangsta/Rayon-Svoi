@@ -1,0 +1,5 @@
+/* Approved steel-and-gold HUD refinements */
+.nav button { border: 2px solid #8495ad; background: linear-gradient(145deg,#3a495e,#1a2535 60%,#0b111b); box-shadow: inset 0 1px #ffffff44, inset 0 -2px #0008, 0 2px 4px #0009; }
+.nav button.active { border-color:#ffda75; color:#ffcf55; background:linear-gradient(145deg,#72511e,#30251a 58%,#14151b); box-shadow:inset 0 0 0 1px #fff3,0 0 9px #ffba3d66; }
+.hud-player,.hud-quests,.hud-prestige,.hud-free,.hud-gang-cta,.sheet,.hud-modal { border:2px solid #9aabc1; background:linear-gradient(145deg,#35445bfa 0%,#1a2536f7 50%,#080f1bf9 100%); box-shadow:inset 0 1px #ffffff55,inset 0 -3px #0008,0 5px 13px #000c; }
+@media(max-width:600px){.hud-player,.hud-quests,.hud-prestige{border-width:1px}.nav button{border-width:1px;border-radius:8px}}
