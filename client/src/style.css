@@ -1637,3 +1637,66 @@ html, body {
   position: relative !important;
   text-shadow: 0 2px 8px #000 !important;
 }
+
+
+/* Emergency splash correction: never use the wide title artwork as a phone fullscreen
+   loading screen. Keep the loader clean, readable and composed from DOM text. */
+#game-loading {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 99999 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 18px !important;
+  padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)) !important;
+  background: radial-gradient(ellipse at 50% 35%, #26384a 0%, #111923 58%, #070b11 100%) !important;
+  overflow: hidden !important;
+}
+#game-loading::before,
+#game-loading::after {
+  content: none !important;
+  display: none !important;
+  background-image: none !important;
+}
+#game-loading .loading-mark {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 0 !important;
+  position: relative !important;
+  z-index: 2 !important;
+  margin: 0 !important;
+  font-size: clamp(42px, 12vw, 64px) !important;
+  line-height: .92 !important;
+  font-weight: 900 !important;
+  letter-spacing: -.04em !important;
+  text-shadow: 0 4px 16px #000b !important;
+}
+#game-loading .loading-mark span { color: #f0eee8 !important; }
+#game-loading .loading-mark b { color: #ffbd36 !important; }
+#game-loading .loading-caption {
+  position: relative !important;
+  z-index: 2 !important;
+  margin: 8px 0 0 !important;
+  padding: 0 !important;
+  text-align: center !important;
+  font-size: clamp(14px, 4vw, 18px) !important;
+  color: #d3d8e1 !important;
+}
+#game-loading .loading-track {
+  position: relative !important;
+  z-index: 2 !important;
+  width: min(320px, 82vw) !important;
+  height: 8px !important;
+  flex: 0 0 8px !important;
+  margin: 0 !important;
+}
+#game-loading #loading-percent {
+  position: relative !important;
+  z-index: 2 !important;
+  margin: 0 !important;
+  font-size: 12px !important;
+  color: #aab6c6 !important;
+}
