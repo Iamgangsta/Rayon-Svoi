@@ -1537,3 +1537,83 @@ html, body {
 }
 #game-loading .loading-track { width: min(300px, 80vw) !important; height: 8px !important; }
 #loading-percent { font-size: 12px !important; }
+
+
+/* 2026-12-25 Telegram portrait fix: deliberately compose splash as a full-screen
+   dark scene with the title banner in the upper third, not a blurred letterbox. */
+#game-loading::before,
+.welcome-screen::before {
+  content: none !important;
+  display: none !important;
+}
+#game-loading,
+.welcome-screen {
+  background: radial-gradient(ellipse at 50% 28%, #303b48 0%, #171e29 48%, #080c13 100%) !important;
+}
+#game-loading::after,
+.welcome-screen::after {
+  inset: 0 !important;
+  background-image: url('/art/title-backdrop.webp') !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% auto !important;
+  background-position: center 24% !important;
+  z-index: 1 !important;
+}
+#game-loading {
+  justify-content: flex-end !important;
+  padding: 0 18px max(26px, env(safe-area-inset-bottom)) !important;
+}
+#game-loading .loading-caption {
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+  font-size: clamp(14px, 3.8vw, 18px) !important;
+}
+#game-loading .loading-track {
+  width: min(320px, 82vw) !important;
+  height: 8px !important;
+  flex: 0 0 8px !important;
+}
+#game-loading #loading-percent {
+  margin: 9px 0 0 !important;
+  font-size: 12px !important;
+}
+
+/* Real compact layout for Telegram/iPhone: use existing HUD class names. */
+@media (max-width: 600px) {
+  .topbar { gap: 4px !important; padding: 4px 5px !important; }
+  .res { gap: 3px !important; padding: 3px 4px !important; border-width: 1px !important; border-radius: 7px !important; font-size: 12px !important; }
+  .res-icon { font-size: 16px !important; }
+  .res-plus { flex: 0 0 23px !important; width: 23px !important; height: 23px !important; font-size: 18px !important; border-radius: 5px !important; }
+  .hud-quick-actions { gap: 3px !important; }
+  .hud-quick-actions button { width: 28px !important; height: 28px !important; font-size: 16px !important; border-width: 1px !important; border-radius: 6px !important; }
+  .hud-player { top: 5px !important; left: 5px !important; width: 43vw !important; min-height: 0 !important; gap: 4px !important; padding: 4px !important; border-width: 1px !important; border-radius: 7px !important; }
+  .hud-avatar { flex: 0 0 28px !important; height: 30px !important; font-size: 18px !important; border-width: 1px !important; }
+  .hud-player-info { min-width: 0 !important; gap: 2px !important; }
+  .hud-player-info b { font-size: 9px !important; line-height: 1.15 !important; }
+  .hud-player-info span { font-size: 9px !important; }
+  .hud-xp { height: 4px !important; }
+  .hud-xp small { display: none !important; }
+  .hud-quests { top: 42px !important; left: 5px !important; width: 39vw !important; max-height: 88px !important; overflow: hidden !important; padding: 4px 5px !important; border-width: 1px !important; border-radius: 7px !important; }
+  .hud-quests h3 { margin: 0 0 3px !important; font-size: 10px !important; }
+  .hud-quest-row { gap: 3px !important; padding: 3px 0 !important; font-size: 9px !important; line-height: 1.1 !important; }
+  .hud-quest-row b { font-size: 9px !important; }
+  .hud-quest-row small { font-size: 8px !important; }
+  .hud-quest-icon { font-size: 14px !important; }
+  .hud-prestige { top: 5px !important; right: 5px !important; width: 36vw !important; max-width: 36vw !important; gap: 3px !important; padding: 4px !important; border-width: 1px !important; border-radius: 7px !important; }
+  .hud-prestige-icon { font-size: 16px !important; }
+  .hud-prestige-info { min-width: 0 !important; }
+  .hud-prestige b { font-size: 8px !important; line-height: 1.1 !important; }
+  .hud-prestige strong { font-size: 13px !important; }
+  .hud-prestige small { display: none !important; }
+  .hud-district-progress { height: 3px !important; margin-top: 2px !important; }
+  .hud-free { display: none !important; }
+  .hud-gang-cta { right: 5px !important; bottom: 5px !important; width: 34vw !important; min-height: 29px !important; gap: 3px !important; padding: 3px 4px !important; border-width: 1px !important; border-radius: 7px !important; }
+  .hud-gang-people { font-size: 13px !important; }
+  .hud-gang-cta b { font-size: 8px !important; line-height: 1.1 !important; }
+  .hud-gang-arrow { font-size: 12px !important; }
+  .collect-all { top: 42px !important; right: 5px !important; width: 28px !important; min-height: 28px !important; height: 28px !important; padding: 0 !important; font-size: 0 !important; }
+  .collect-all::after { content: '⇩'; font-size: 17px !important; }
+  .nav { padding-top: 2px !important; }
+  .nav button { padding: 3px 1px 4px !important; font-size: 9px !important; }
+  .nav button span { font-size: 17px !important; }
+}
