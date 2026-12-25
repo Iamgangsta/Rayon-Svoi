@@ -1700,3 +1700,24 @@ html, body {
   font-size: 12px !important;
   color: #aab6c6 !important;
 }
+
+
+/* Splash portrait fix: keep title art in a dedicated upper frame, never zoom it across the whole phone. */
+#game-loading::before {
+  inset: -20px;
+  background-size: cover;
+  filter: blur(24px) brightness(.30) saturate(.9);
+}
+#game-loading::after {
+  inset: max(12px, env(safe-area-inset-top)) 10px 30%;
+  background-size: contain;
+  background-position: center top;
+}
+#game-loading .loading-caption {
+  margin-top: auto;
+  padding-top: 12px;
+  max-width: 90vw;
+  line-height: 1.35;
+}
+#game-loading .loading-track { width: min(320px, 78vw); }
+#loading-percent { min-height: 1.2em; text-align: center; }
