@@ -1479,3 +1479,61 @@ html, body {
   background-size: cover !important;
   background-repeat: no-repeat !important;
 }
+
+
+/* Telegram iPhone portrait layout: reserve the viewport for the yard, not oversized HUD cards. */
+@media (max-width: 600px) {
+  .topbar { gap: 4px !important; padding: 4px 5px !important; }
+  .res { gap: 4px !important; padding: 4px 4px !important; font-size: 13px !important; border-width: 1px !important; border-radius: 8px !important; }
+  .res-icon { font-size: 17px !important; }
+  .res-plus { flex-basis: 24px !important; width: 24px !important; height: 24px !important; font-size: 19px !important; }
+  .hud-quick-actions { gap: 3px !important; }
+  .hud-quick-actions button { width: 29px !important; height: 30px !important; font-size: 17px !important; border-width: 1px !important; }
+  .hud-player { top: 5px !important; left: 5px !important; width: min(174px, 44vw) !important; min-height: 0 !important; padding: 4px !important; gap: 4px !important; border-radius: 8px !important; }
+  .hud-avatar { flex: 0 0 29px !important; height: 32px !important; font-size: 20px !important; border-width: 1px !important; }
+  .hud-player-info { gap: 2px !important; }
+  .hud-player-info b { font-size: 9px !important; line-height: 1.15 !important; }
+  .hud-player-info span { font-size: 9px !important; }
+  .hud-xp { height: 4px !important; border-width: 1px !important; }
+  .hud-quests { top: 43px !important; left: 5px !important; width: min(155px, 40vw) !important; max-height: 90px !important; overflow: hidden !important; padding: 4px 5px !important; border-radius: 8px !important; }
+  .hud-quests h2, .hud-quests h3 { font-size: 11px !important; margin: 0 0 3px !important; }
+  .hud-quests .quest, .hud-quests .task { padding: 3px 0 !important; font-size: 9px !important; line-height: 1.1 !important; }
+  .hud-quests .quest-icon, .hud-quests .task-icon { font-size: 15px !important; }
+  .hud-prestige { top: 5px !important; right: 5px !important; width: min(142px, 37vw) !important; max-width: 37vw !important; padding: 4px 5px !important; gap: 3px !important; border-radius: 8px !important; }
+  .hud-prestige-icon { font-size: 16px !important; }
+  .hud-prestige b { font-size: 8px !important; line-height: 1.1 !important; }
+  .hud-prestige strong { font-size: 13px !important; }
+  .hud-prestige small { display: none !important; }
+  .hud-district-progress { height: 3px !important; margin-top: 2px !important; }
+  .hud-gang-cta { right: 5px !important; bottom: 5px !important; width: min(120px, 34vw) !important; min-height: 30px !important; padding: 3px 4px !important; gap: 3px !important; border-radius: 8px !important; }
+  .hud-gang-cta b { font-size: 8px !important; }
+  .hud-gang-people { font-size: 14px !important; }
+  .hud-gang-arrow { font-size: 12px !important; }
+  .hud-free { display: none !important; }
+  .collect-all { top: 42px !important; right: 5px !important; width: 28px !important; height: 28px !important; min-height: 28px !important; padding: 0 !important; font-size: 0 !important; }
+  .collect-all::after { content: '⇩'; font-size: 17px !important; }
+  .nav { padding-top: 3px !important; }
+  .nav button { padding: 3px 1px 4px !important; font-size: 9px !important; }
+  .nav button span { font-size: 18px !important; }
+}
+
+/* Splash: remove the giant blurred letterbox treatment. Show the complete banner
+   at full device width, with a quiet dark backdrop and progress anchored below. */
+#game-loading::before,
+.welcome-screen::before {
+  background: radial-gradient(ellipse at 50% 35%, #26303a 0%, #111722 58%, #090d14 100%) !important;
+  filter: none !important;
+  transform: none !important;
+}
+#game-loading::after,
+.welcome-screen::after {
+  background-size: 100% auto !important;
+  background-position: center 27% !important;
+}
+#game-loading .loading-caption {
+  font-size: clamp(14px, 4vw, 18px) !important;
+  margin-top: auto !important;
+  padding-top: 10px !important;
+}
+#game-loading .loading-track { width: min(300px, 80vw) !important; height: 8px !important; }
+#loading-percent { font-size: 12px !important; }
