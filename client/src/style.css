@@ -1617,3 +1617,23 @@ html, body {
   .nav button { padding: 3px 1px 4px !important; font-size: 9px !important; }
   .nav button span { font-size: 17px !important; }
 }
+
+
+/* Fix splash image being forced into a thin landscape strip on portrait phones */
+#game-loading::after {
+  inset: 0 !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  opacity: .9 !important;
+}
+#game-loading {
+  background: linear-gradient(180deg, #090d1644 0%, #090d1677 55%, #090d16dd 100%), #10131a !important;
+}
+#game-loading .loading-caption,
+#game-loading .loading-track,
+#game-loading #loading-percent {
+  z-index: 3 !important;
+  position: relative !important;
+  text-shadow: 0 2px 8px #000 !important;
+}
