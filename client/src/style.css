@@ -1311,7 +1311,7 @@ button[aria-disabled='true'] {
   position: fixed; inset: 0; z-index: 10000;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: 24px max(20px, env(safe-area-inset-left)) calc(30px + env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, #090d16aa 0%, #090d16aa 100%), url('/art/title-backdrop.webp') center center / cover no-repeat, #10131a;
+  background: #10131a; /* Artwork is rendered by ::before (blur fill) and ::after (full contained image); never use cover on the root. */
   color: #f4f0e8; opacity: 1; transition: opacity .24s ease;
 }
 #game-loading.loading-done { opacity: 0; pointer-events: none; }
