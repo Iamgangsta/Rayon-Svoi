@@ -1730,3 +1730,53 @@ html, body {
 }
 #game-loading .loading-track { width: min(320px, 78vw); }
 #loading-percent { min-height: 1.2em; text-align: center; }
+
+
+/* Adaptive Telegram splash: preserve the complete wide title artwork on every phone.
+   The source image is a landscape banner, so it must never be used as a full-screen cover. */
+#game-loading {
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 100svh !important;
+  box-sizing: border-box !important;
+  justify-content: flex-end !important;
+  padding: max(16px, env(safe-area-inset-top)) 18px max(34px, env(safe-area-inset-bottom)) !important;
+  background: linear-gradient(180deg, #101722 0%, #171e29 58%, #080c13 100%) !important;
+}
+#game-loading::before {
+  content: none !important;
+  display: none !important;
+}
+#game-loading::after {
+  inset: max(8px, env(safe-area-inset-top)) 0 auto !important;
+  height: min(58vw, 320px) !important;
+  background-size: contain !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+}
+#game-loading .loading-mark {
+  display: none !important;
+}
+#game-loading .loading-caption {
+  margin: 0 0 14px !important;
+  padding: 0 !important;
+  max-width: 90vw !important;
+  text-align: center !important;
+  line-height: 1.35 !important;
+}
+#game-loading .loading-track {
+  width: min(320px, 82vw) !important;
+  flex: 0 0 8px !important;
+}
+#game-loading #loading-percent {
+  min-height: 1.2em !important;
+  margin-top: 9px !important;
+  text-align: center !important;
+}
+@media (max-height: 700px) {
+  #game-loading::after { height: min(48vw, 240px) !important; }
+  #game-loading { padding-bottom: max(18px, env(safe-area-inset-bottom)) !important; }
+}
