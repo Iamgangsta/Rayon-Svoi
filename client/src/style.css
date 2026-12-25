@@ -1555,11 +1555,11 @@ html, body {
 
 /* 2026-12-25 Telegram portrait fix: deliberately compose splash as a full-screen
    dark scene with the title banner in the upper third, not a blurred letterbox. */
-#game-loading::before,
 .welcome-screen::before {
   content: none !important;
   display: none !important;
 }
+/* The loading screen uses its own ::before artwork layer. */
 #game-loading,
 .welcome-screen {
   background: radial-gradient(ellipse at 50% 28%, #303b48 0%, #171e29 48%, #080c13 100%) !important;
