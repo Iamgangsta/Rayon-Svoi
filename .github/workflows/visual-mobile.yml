@@ -1,0 +1,38 @@
+name: Visual mobile smoke test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'client/**'
+      - 'scripts/visual-smoke.mjs'
+      - '.github/workflows/visual-mobile.yml'
+
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @rayon/client build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Serve production build
+        run: |
+          python3 -m http.server 4173 --directory client/dist > /tmp/client.log 2>&1 &
+          echo $! > /tmp/server.pid
+      - name: Visual checks and screenshots
+        run: node scripts/visual-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rayon-svoi-visual-screenshots
+          path: visual-report/
+          retention-days: 14
