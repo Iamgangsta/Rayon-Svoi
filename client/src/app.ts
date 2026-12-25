@@ -207,7 +207,7 @@ function initTelegram() {
 function showLoadingSplash() {
   const overlay = document.createElement('div');
   overlay.id = 'game-loading';
-  overlay.innerHTML = '<div class="loading-mark"><span>РАЙОН</span><b>СВОИ</b></div><p class="loading-caption">Загружаем твой двор…</p><div class="loading-track"><i id="loading-progress"></i></div><small id="loading-percent">0%</small>';
+  overlay.innerHTML = '<div class="loading-mark"><span>РАЙОН</span><b>СВОИ</b></div><p class="loading-caption">Подключение к району…</p><div class="loading-track"><i id="loading-progress" style="width:8%"></i></div><small id="loading-percent">Подключение…</small>';
   document.body.append(overlay);
   window.addEventListener('yard-load-progress', (event) => {
     const progress = Math.max(0, Math.min(100, Math.round((event as CustomEvent<number>).detail * 100)));
