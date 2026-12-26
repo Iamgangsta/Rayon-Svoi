@@ -345,51 +345,37 @@ describe('баланс: район и банда', () => {
     expect(prestigeOf(before)).toBeGreaterThanOrEqual(DISTRICT_LEVEL_THRESHOLDS[3]);
   });
 
-  it('поле 8x8: свободен центр 4x4 (16 клеток); остальные закрыты, а часть из них лежит на объектах двора', () => {
+  it('поле 8x8: строительная зона — внутренние 6x6, стартовая территория — центр 4x4', () => {
     expect(LIMITS.GRID_SIZE).toBe(8);
-    expect(START_CELLS.length).toBe(16);
+    expect(START_CELLS).toHaveLength(16);
+    expect(BUILDABLE_CELLS).toHaveLength(36);
+    expect(EXCLUDED_CELLS).toHaveLength(28);
     expect(EXCLUDED_CELLS.length + BUILDABLE_CELLS.length).toBe(64);
-    expect(PURCHASABLE_CELLS).toBe(BUILDABLE_CELLS.length - 16);
-    expect(PURCHASABLE_CELLS).toBeGreaterThan(0);
-    expect(PURCHASABLE_CELLS).toBeLessThan(48); // часть клеток исключена
-    const open = (purchased: number[]) =>
-      Array.from({ length: 64 }, (_, c) => c).filter((c) => cellUnlocked(c, purchased)).length;
-    expect(open([])).toBe(16);
-    expect(open([11])).toBe(17);
-    expect(cellUnlocked(0, [])).toBe(false);
-    expect(cellUnlocked(cellIndex(2, 2), [])).toBe(true);
-    expect(cellUnlocked(cellIndex(5, 5), [])).toBe(true);
-    expect(cellUnlocked(cellIndex(1, 3), [])).toBe(false);
-    expect(cellUnlocked(cellIndex(6, 3), [])).toBe(false);
+    expect(PURCHASABLE_CELLS).toBe(20); // разница между строительной зоной и стартовой территорией
+    for (const cell of BUILDABLE_CELLS) expect(cellUnlocked(cell, [])).toBe(true);
+    for (const cell of EXCLUDED_CELLS) expect(cellUnlocked(cell, [])).toBe(false);
     for (const bad of [-1, 64, 1.5, NaN]) expect(cellUnlocked(bad, [])).toBe(false);
   });
 
-  it('единый список строительных клеток: стартовые всегда в нём, исключённые не пересекаются с ним и имеют причину', () => {
-    for (const c of START_CELLS) expect(isBuildableCell(c), `стартовая ${c}`).toBe(true);
-    for (const c of EXCLUDED_CELLS) {
-      expect(isBuildableCell(c), `исключённая ${c}`).toBe(false);
-      expect(excludedCellReason(c), `причина для ${c}`).toBeTruthy();
-      expect(START_CELLS).not.toContain(c);
+  it('единый список строительных клеток: стартовые всегда в нём, внешний край исключён', () => {
+    for (const cell of START_CELLS) expect(isBuildableCell(cell), `стартовая ${cell}`).toBe(true);
+    for (const cell of EXCLUDED_CELLS) {
+      expect(isBuildableCell(cell), `исключённая ${cell}`).toBe(false);
+      expect(excludedCellReason(cell), `причина для ${cell}`).toBeTruthy();
+      expect(START_CELLS).not.toContain(cell);
     }
-    for (const c of BUILDABLE_CELLS) expect(excludedCellReason(c)).toBeUndefined();
+    for (const cell of BUILDABLE_CELLS) expect(excludedCellReason(cell)).toBeUndefined();
     for (const bad of [-1, 64, 1.5, NaN, '7', null]) expect(isBuildableCell(bad)).toBe(false);
   });
 
-  it('купить можно только строительную клетку рядом с открытой; исключённую — никогда, даже вплотную', () => {
-    expect(canBuyCell(cellIndex(1, 3), [])).toBe(true); // над центром
-    expect(canBuyCell(cellIndex(3, 6), [])).toBe(true); // справа от центра
-    expect(canBuyCell(cellIndex(1, 1), [])).toBe(false); // по диагонали от центра — не сосед
-    expect(canBuyCell(cellIndex(2, 2), [])).toBe(false); // уже открыта
-    expect(canBuyCell(cellIndex(1, 3), [cellIndex(1, 3)])).toBe(false); // уже куплена
-    expect(canBuyCell(cellIndex(1, 3), [])).toBe(true);
+  it('покупка клеток отключена: открытые клетки не требуют покупки, недоступные остаются закрытыми', () => {
+    for (const cell of BUILDABLE_CELLS) expect(canBuyCell(cell, [])).toBe(false);
+    for (const cell of EXCLUDED_CELLS) expect(canBuyCell(cell, BUILDABLE_CELLS)).toBe(false);
     expect(canBuyCell(-1, [])).toBe(false);
     expect(canBuyCell(64, [])).toBe(false);
-    // исключённая клетка не покупается, сколько бы соседних ни было открыто
-    const open = [...START_CELLS, ...BUILDABLE_CELLS];
-    for (const c of EXCLUDED_CELLS) expect(canBuyCell(c, open), `исключённая ${c}`).toBe(false);
   });
 
-  it('цена клетки растёт на шаг и заканчивается, когда куплено всё', () => {
+  it('расчёт цены клетки остаётся детерминированным для совместимости конфигурации', () => {
     expect(cellPrice(0)).toEqual({ rubles: CELL_PRICE_BASE });
     expect(cellPrice(1)).toEqual({ rubles: CELL_PRICE_BASE + CELL_PRICE_STEP });
     expect(cellPrice(PURCHASABLE_CELLS - 1)).toEqual({
@@ -398,21 +384,9 @@ describe('баланс: район и банда', () => {
     expect(cellPrice(PURCHASABLE_CELLS)).toBeNull();
   });
 
-  it('все строительные клетки достижимы покупкой по цепочке, исключённые — нет', () => {
-    const bought: number[] = [];
-    let progress = true;
-    while (progress) {
-      progress = false;
-      for (let c = 0; c < 64; c++) {
-        if (canBuyCell(c, bought)) {
-          bought.push(c);
-          progress = true;
-        }
-      }
-    }
-    expect(bought.length).toBe(PURCHASABLE_CELLS);
-    expect([...bought, ...START_CELLS].sort((a, b) => a - b)).toEqual([...BUILDABLE_CELLS]);
-    for (const c of EXCLUDED_CELLS) expect(bought).not.toContain(c);
+  it('все строительные клетки открыты сразу; исключённые никогда не становятся доступными', () => {
+    expect(BUILDABLE_CELLS.filter((cell) => cellUnlocked(cell, []))).toEqual([...BUILDABLE_CELLS]);
+    for (const cell of EXCLUDED_CELLS) expect(cellUnlocked(cell, BUILDABLE_CELLS)).toBe(false);
   });
 
   it('всё нужное помещается в открытую область 4x4 на ранних уровнях', () => {
