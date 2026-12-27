@@ -136,7 +136,16 @@ export async function onboarded(
  * Номер клетки по «старым» координатам двора 6x6 (строки и столбцы 1..4 — бывшая открытая область).
  * Поле теперь 8x8, прежний двор лежит в центре со сдвигом на 1, поэтому свободный центр 4x4 — те же 1..4.
  */
-export const cellAt = (row: number, col: number) => (row + 1) * 8 + (col + 1);
+/** Тестовый слот здания 2×2: размещения не пересекаются; row=0 оставлен для проверки исключённого края. */
+export const cellAt = (row: number, col: number) => {
+  if (row === 0) return col; // верхний край поля — исключённая зона
+  const slot = row === 3 && col === 3 ? 8 : (row - 1) * 4 + (col - 1);
+  const slotRow = 1 + 2 * Math.floor(slot / 3);
+  const slotCol = 1 + 2 * (slot % 3);
+  return cellRC(slotRow, slotCol);
+};
+/** Девять непересекающихся площадок 2×2 внутри строительной зоны 6×6. */
+export const BUILDING_TEST_CELLS = [9, 11, 13, 25, 27, 29, 41, 43, 45] as const;
 /** Номер клетки на поле 8x8 напрямую (строки и столбцы 0..7; свободный центр — 2..5) */
 export const cellRC = (row: number, col: number) => row * 8 + col;
 

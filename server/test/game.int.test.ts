@@ -28,6 +28,28 @@ describe.skipIf(!HAS_DB)('игровая логика (интеграционн�
     admin = await login(app, 1, 'Админ');
   });
 
+  it('параллельная загрузка состояния и игровое действие не создают deadlock при завершившейся стройке', async () => {
+    const p = await onboarded(app, 53);
+    const started = await call(app, 'POST', '/buildings/build', p.token, {
+      cell: cellAt(1, 1),
+      type: 'kiosk',
+      operationId: op(),
+    });
+    expect(started.status).toBe(200);
+    const id = (await sql(`SELECT id FROM buildings WHERE district_id=(SELECT id FROM districts WHERE user_id=$1)`, [p.id]))[0].id;
+    await sql(`UPDATE buildings SET build_finish_at = now() - interval '1 second' WHERE id=$1`, [id]);
+
+    const results = await Promise.all([
+      call(app, 'GET', '/me/state', p.token),
+      call(app, 'POST', `/buildings/${id}/collect`, p.token, { operationId: op() }),
+    ]);
+
+    expect(results.every((r) => r.status < 500)).toBe(true);
+    const state = await call(app, 'GET', '/me/state', p.token);
+    expect(state.status).toBe(200);
+    expect(state.body.district.buildings.find((b: any) => b.id === id).level).toBe(1);
+  });
+
   it('вход без подписи и без токена отклоняется', async () => {
     expect(
       (await call(app, 'POST', '/auth/telegram', undefined, { initData: 'x=1&hash=00' })).status,
@@ -104,14 +126,14 @@ describe.skipIf(!HAS_DB)('игровая логика (интеграционн�
       type: 'kiosk',
       operationId: op(),
     });
-    expect(edge.body.error).toBe('cell_locked');
+    expect(edge.body.error).toBe('cell_excluded');
     await boost(p.id, 'garage'); // здания-наполнители дают район 4 — клетки это не открывает
     const still = await call(app, 'POST', '/buildings/build', p.token, {
       cell: cellAt(0, 3),
       type: 'kiosk',
       operationId: op(),
     });
-    expect(still.body.error).toBe('cell_locked'); // строительная, но не куплена: уровень района её не открывает
+    expect(still.body.error).toBe('cell_excluded'); // строительная, но не куплена: уровень района её не открывает
   });
 
   it('требования: штаб нужен для спортплощадки, штаб только один', async () => {

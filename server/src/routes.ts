@@ -12,6 +12,7 @@ import {
   buildCost,
   buildTime,
   canBuyCell,
+  buildingFootprintCells,
   cellPrice,
   isBuildableCell,
   canPlaceBuildingAt,
@@ -156,6 +157,13 @@ export function registerRoutes(app: FastifyInstance, authenticate: Auth) {
     return d.rows[0] as { id: number; prestige: number };
   }
 
+  // Единый порядок блокировок для транзакций игрока:
+  // district -> player_profiles -> wallets. syncTutorial() выдаёт награды
+  // после блокировки профиля, поэтому профиль должен быть захвачен до любого кошелька.
+  async function lockPlayerProfile(c: Db, uid: number) {
+    await c.query(`SELECT user_id FROM player_profiles WHERE user_id=$1 FOR UPDATE`, [uid]);
+  }
+
   async function checkRequirements(
     c: Db,
     district: { id: number; prestige: number },
@@ -194,6 +202,7 @@ export function registerRoutes(app: FastifyInstance, authenticate: Auth) {
 
     return tx(async (c) => {
       const d = await lockDistrict(c, req.uid);
+      await lockPlayerProfile(c, req.uid);
       if (await operationDone(c, req.uid, body.operationId)) return loadState(c, req.uid);
       await finalizeBuildings(c, req.uid);
       d.prestige = await syncPrestige(c, d.id, req.uid); // из зданий, колонке не верим
@@ -223,8 +232,16 @@ export function registerRoutes(app: FastifyInstance, authenticate: Auth) {
       }
       const existing = await c.query(`SELECT cell FROM buildings WHERE district_id=$1`, [d.id]);
       const existingAnchors = existing.rows.map((row) => Number(row.cell));
-      if (!canPlaceBuildingAt(body.cell, owned.cells, existingAnchors)) {
-        throw bad('building_footprint', 'Здание занимает 2×2 клетки. Откройте всю площадку и оставьте минимум одну свободную клетку между зданиями');
+      if (existingAnchors.includes(body.cell)) {
+        throw bad('cell_taken', 'Эта клетка уже занята другим зданием');
+      }
+      // Некорректные старые записи вне строительной зоны не должны блокировать весь двор.
+      const validAnchors = existingAnchors.filter((anchor) => {
+        const footprint = buildingFootprintCells(anchor);
+        return !!footprint && footprint.every(isBuildableCell);
+      });
+      if (!canPlaceBuildingAt(body.cell, owned.cells, validAnchors)) {
+        throw bad('building_footprint', 'Здание занимает 2×2 клетки. Выберите свободную площадку внутри двора');
       }
       await checkRequirements(c, d, body.type, 1);
 
@@ -265,6 +282,7 @@ export function registerRoutes(app: FastifyInstance, authenticate: Auth) {
 
     return tx(async (c) => {
       const d = await lockDistrict(c, req.uid);
+      await lockPlayerProfile(c, req.uid);
       if (await operationDone(c, req.uid, body.operationId)) return loadState(c, req.uid);
 
       if (!isBuildableCell(body.cell)) {
@@ -304,6 +322,7 @@ export function registerRoutes(app: FastifyInstance, authenticate: Auth) {
 
     return tx(async (c) => {
       const d = await lockDistrict(c, req.uid);
+      await lockPlayerProfile(c, req.uid);
       if (await operationDone(c, req.uid, body.operationId)) return loadState(c, req.uid);
       await finalizeBuildings(c, req.uid);
       d.prestige = await syncPrestige(c, d.id, req.uid); // из зданий, колонке не верим
@@ -364,6 +383,7 @@ export function registerRoutes(app: FastifyInstance, authenticate: Auth) {
 
     return tx(async (c) => {
       const d = await lockDistrict(c, req.uid);
+      await lockPlayerProfile(c, req.uid);
       // повтор того же запроса — ничего не зачисляем второй раз, просто отдаём текущее состояние
       if (await operationDone(c, req.uid, body.operationId)) return loadState(c, req.uid);
       await finalizeBuildings(c, req.uid);
@@ -406,6 +426,7 @@ export function registerRoutes(app: FastifyInstance, authenticate: Auth) {
 
     return tx(async (c) => {
       const d = await lockDistrict(c, req.uid);
+      await lockPlayerProfile(c, req.uid);
       if (await operationDone(c, req.uid, body.operationId)) return loadState(c, req.uid);
       await finalizeBuildings(c, req.uid);
       const r = await c.query(
@@ -459,6 +480,10 @@ export function registerRoutes(app: FastifyInstance, authenticate: Auth) {
     const { id } = z.object({ id: z.string() }).parse(req.params);
     const body = z.object({ operationId: opId }).strict().parse(req.body);
     return tx(async (c) => {
+      // Квестовая награда меняет кошелёк и XP. Сначала берём район (если он уже создан),
+      // затем профиль и только после этого кошелёк внутри claimQuest().
+      await c.query(`SELECT id FROM districts WHERE user_id=$1 FOR UPDATE`, [req.uid]);
+      await lockPlayerProfile(c, req.uid);
       if (!(await operationDone(c, req.uid, body.operationId))) {
         await claimQuest(c, req.uid, id, body.operationId);
       }
@@ -481,6 +506,7 @@ export function registerRoutes(app: FastifyInstance, authenticate: Auth) {
 
     return tx(async (c) => {
       const d = await lockDistrict(c, req.uid);
+      await lockPlayerProfile(c, req.uid);
       const has = await c.query(`SELECT 1 FROM gangs WHERE user_id=$1`, [req.uid]);
       if (has.rowCount) throw bad('gang_exists', 'У вас уже есть банда');
       const dup = await c.query(`SELECT 1 FROM gangs WHERE name_lower=$1`, [name.toLowerCase()]);

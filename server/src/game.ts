@@ -327,12 +327,21 @@ export async function finalizeAllDue(c: Db, limit = 100) {
 
 /** Завершает стройки, время которых вышло, и обновляет престиж района. */
 export async function finalizeBuildings(c: Db, userId: number) {
-  const r = await c.query(
-    `SELECT b.id, b.district_id, b.build_target_level, b.build_finish_at
-     FROM buildings b JOIN districts d ON d.id=b.district_id
-     WHERE d.user_id=$1 AND b.build_finish_at IS NOT NULL AND b.build_finish_at <= now()
-     ORDER BY b.id FOR UPDATE OF b`,
+  // Единый порядок блокировок для игровых операций: сначала район, затем его здания.
+  // loadState() тоже вызывает эту функцию, поэтому без этого FOR UPDATE параллельная
+  // загрузка состояния могла бы взять здание раньше района и создать deadlock с игровым запросом.
+  const district = await c.query(
+    `SELECT id FROM districts WHERE user_id=$1 FOR UPDATE`,
     [userId],
+  );
+  if (!district.rows[0]) return;
+
+  const r = await c.query(
+    `SELECT id, district_id, build_target_level, build_finish_at
+     FROM buildings
+     WHERE district_id=$1 AND build_finish_at IS NOT NULL AND build_finish_at <= now()
+     ORDER BY id FOR UPDATE`,
+    [district.rows[0].id],
   );
   for (const b of r.rows) {
     await c.query(

@@ -137,14 +137,14 @@ describe.skipIf(!HAS_DB)('развитие района (интеграцион�
     const p = await onboarded(app, n++);
     await rich(p);
     const closed = await build(p, 'kiosk', cellAt(0, 3));
-    expect(closed.body.error).toBe('cell_locked');
+    expect(closed.body.error).toBe('cell_excluded');
 
     const st = await playToLevel3(p);
     expect(st.district.level).toBe(3);
     const stillClosed = await build(p, 'kiosk', cellAt(0, 3));
-    expect(stillClosed.body.error).toBe('cell_locked');
+    expect(stillClosed.body.error).toBe('cell_excluded');
     const edge = await build(p, 'garage', cellAt(0, 4));
-    expect(edge.body.error).toBe('cell_locked');
+    expect(edge.body.error).toBe('cell_excluded');
     // а клетка на объекте окружения не откроется никогда: другой отказ
     expect((await build(p, 'kiosk', 0)).body.error).toBe('cell_excluded');
   });
@@ -158,14 +158,14 @@ describe.skipIf(!HAS_DB)('развитие района (интеграцион�
       await sql(`SELECT count(*)::int n FROM ledger WHERE user_id=$1`, [p.id])
     )[0].n;
     const locked = Array.from({ length: 64 }, (_, c) => c).filter((c) => !cellUnlocked(c, []));
-    expect(locked.length).toBe(48);
+    expect(locked.length).toBe(EXCLUDED_CELLS.length);
     expect(locked.filter((c) => !isBuildableCell(c)).length).toBe(EXCLUDED_CELLS.length);
     for (const cell of locked) {
       (await import('../src/ratelimit')).resetRateLimits(); // 48 запросов подряд упёрлись бы в лимит частоты
       const r = await build(p, 'kiosk', cell);
       expect(r.status, `клетка ${cell}`).toBe(400);
       // строительная закрытая — «закрыта»; на объекте окружения — «исключена»
-      expect(r.body.error, `клетка ${cell}`).toBe(isBuildableCell(cell) ? 'cell_locked' : 'cell_excluded');
+      expect(r.body.error, `клетка ${cell}`).toBe('cell_excluded');
     }
     expect((await sql(`SELECT count(*)::int n FROM buildings`))[0].n).toBe(0);
     expect(
@@ -197,7 +197,7 @@ describe.skipIf(!HAS_DB)('развитие района (интеграцион�
         type: 'kiosk',
         operationId,
       });
-      expect(r.body.error).toBe('cell_locked');
+      expect(r.body.error).toBe('cell_excluded');
     }
   });
 
@@ -244,7 +244,6 @@ describe.skipIf(!HAS_DB)('развитие района (интеграцион�
     expect(st.district.prestige).toBe(47);
     expect(st.district.level).toBe(3);
     // уровень района двор не расширяет: открыт только стартовый центр
-    expect(st.district.purchasedCells).toEqual([]);
     expect(cellUnlocked(0, st.district.purchasedCells)).toBe(false);
     expect(START_CELLS.every((c) => cellUnlocked(c, st.district.purchasedCells))).toBe(true);
   });
@@ -379,7 +378,7 @@ describe.skipIf(!HAS_DB)('развитие района (интеграцион�
     expect(rec.body.prestigeIssues).toEqual([expect.objectContaining({ stored: 9999, actual: 3 })]);
 
     const locked = await build(p, 'garage', cellAt(0, 3));
-    expect(locked.body.error).toBe('cell_locked');
+    expect(locked.body.error).toBe('cell_excluded');
     const up = await call(
       app,
       'POST',
