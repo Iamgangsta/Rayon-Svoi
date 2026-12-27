@@ -22,12 +22,34 @@ export async function tx<T>(fn: (c: Db) => Promise<T>): Promise<T> {
 
 export async function migrate() {
   const c = await pool.connect();
+  let lockAcquired = false;
+  let released = false;
+  let failure: unknown;
+
   try {
-    // advisory lock — чтобы два инстанса не мигрировали одновременно
+    // Session-level lock serializes migrations across server instances.
     await c.query('SELECT pg_advisory_lock(727001)');
+    lockAcquired = true;
     await c.query(SCHEMA_SQL);
-    await c.query('SELECT pg_advisory_unlock(727001)');
+  } catch (error) {
+    failure = error;
+    throw error;
   } finally {
-    c.release();
+    if (lockAcquired) {
+      try {
+        await c.query('SELECT pg_advisory_unlock(727001)');
+      } catch (unlockError) {
+        // If the session cannot release its lock, discard the connection.
+        // PostgreSQL releases session locks when that connection closes.
+        c.release(unlockError instanceof Error ? unlockError : new Error(String(unlockError)));
+        released = true;
+        if (failure === undefined) throw unlockError;
+      }
+    }
+
+    if (!released) {
+      // A failed lock acquisition may leave the connection in an unknown state.
+      c.release(failure instanceof Error ? failure : undefined);
+    }
   }
 }

@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { LIMITS, buildCost, BUILDING_BY_ID } from '@rayon/shared';
+import { tx } from '../src/db';
+import { applyOperation } from '../src/economy';
 import {
   HAS_DB,
   buildNow,
@@ -47,6 +49,43 @@ describe.skipIf(!HAS_DB)('экономика (интеграционные)', ()
       { resource: 'rubles', delta: 500 },
     ]);
     await reconcileOk();
+  });
+
+  it('откат транзакции после частичного изменения позволяет безопасно повторить операцию', async () => {
+    const p = await login(app, 9);
+    const operationId = op();
+
+    await expect(
+      tx(async (c) => {
+        await applyOperation(c, p.id, operationId, 'recovery_test', { rubles: 125 });
+        throw new Error('simulated process failure before commit');
+      }),
+    ).rejects.toThrow('simulated process failure before commit');
+
+    expect((await sql(`SELECT rubles FROM wallets WHERE user_id=$1`, [p.id]))[0].rubles).toBe(500);
+    expect(
+      (await sql(`SELECT count(*)::int n FROM operations WHERE user_id=$1 AND operation_id=$2`, [
+        p.id,
+        operationId,
+      ]))[0].n,
+    ).toBe(0);
+    expect(
+      (await sql(`SELECT count(*)::int n FROM ledger WHERE user_id=$1 AND operation_id=$2`, [
+        p.id,
+        operationId,
+      ]))[0].n,
+    ).toBe(0);
+
+    await tx((c) => applyOperation(c, p.id, operationId, 'recovery_test', { rubles: 125 }));
+    await tx((c) => applyOperation(c, p.id, operationId, 'recovery_test', { rubles: 125 }));
+
+    expect((await sql(`SELECT rubles FROM wallets WHERE user_id=$1`, [p.id]))[0].rubles).toBe(625);
+    expect(
+      (await sql(`SELECT count(*)::int n FROM ledger WHERE user_id=$1 AND operation_id=$2`, [
+        p.id,
+        operationId,
+      ]))[0].n,
+    ).toBe(1);
   });
 
   it('повтор запроса с тем же operationId не списывает дважды и не строит дважды', async () => {
