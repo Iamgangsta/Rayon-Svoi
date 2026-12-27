@@ -1,4 +1,4 @@
-export type ConceptAction = 'yard' | 'gang' | 'events' | 'market' | 'profile' | 'unavailable';
+export type ConceptAction = 'yard' | 'gang' | 'events' | 'market' | 'profile' | 'chat' | 'unavailable';
 
 type Hotspot = {
   label: string;
@@ -33,12 +33,12 @@ const HOTSPOTS: Hotspot[] = [
   { label: 'Бесплатный подарок', action: 'events', left: 89.5, top: 36.0, width: 9.5, height: 18.0 },
   { label: 'Главный двор', action: 'yard', left: 0.8, top: 86.0, width: 11.5, height: 12.5 },
   { label: 'Герой', action: 'profile', left: 13.0, top: 86.0, width: 11.5, height: 12.5 },
-  { label: 'Инвентарь', action: 'profile', left: 25.3, top: 86.0, width: 11.5, height: 12.5 },
+  { label: 'Инвентарь', action: 'unavailable', left: 25.3, top: 86.0, width: 11.5, height: 12.5 },
   { label: 'Квесты', action: 'events', left: 37.5, top: 86.0, width: 11.5, height: 12.5 },
-  { label: 'Друзья', action: 'gang', left: 49.8, top: 86.0, width: 11.5, height: 12.5 },
-  { label: 'Чат', action: 'unavailable', left: 62.0, top: 86.0, width: 11.5, height: 12.5 },
+  { label: 'Друзья', action: 'unavailable', left: 49.8, top: 86.0, width: 11.5, height: 12.5 },
+  { label: 'Чат', action: 'chat', left: 62.0, top: 86.0, width: 11.5, height: 12.5 },
   { label: 'Рейтинг', action: 'events', left: 74.3, top: 86.0, width: 11.5, height: 12.5 },
-  { label: 'Путь', action: 'events', left: 86.5, top: 86.0, width: 6.0, height: 12.5 },
+  { label: 'Путь', action: 'unavailable', left: 86.5, top: 86.0, width: 6.0, height: 12.5 },
   { label: 'Магазин — нижняя кнопка', action: 'market', left: 92.8, top: 86.0, width: 6.5, height: 12.5 },
 ];
 
