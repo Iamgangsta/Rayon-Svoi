@@ -1780,3 +1780,74 @@ html, body {
   #game-loading::after { height: min(48vw, 240px) !important; }
   #game-loading { padding-bottom: max(18px, env(safe-area-inset-bottom)) !important; }
 }
+
+
+/* Task 9: landscape-first layout for short mobile viewports.
+   Keep the courtyard dominant while compacting HUD chrome on phones in landscape.
+   Portrait remains a usable fallback on devices that cannot rotate. */
+@media screen and (orientation: landscape) and (max-height: 520px) {
+  #app { height: 100dvh; min-height: 0; }
+  .topbar {
+    flex: 0 0 auto;
+    gap: 5px;
+    padding: calc(3px + env(safe-area-inset-top, 0px)) 7px 4px;
+  }
+  .res { min-height: 30px; padding: 3px 6px; font-size: clamp(12px, 1.8vw, 16px); }
+  .res-icon { font-size: clamp(15px, 2vw, 19px); }
+  .res-plus { flex-basis: 23px; width: 23px; height: 24px; font-size: 18px; }
+  .hud-quick-actions { gap: 4px; }
+  .hud-quick-actions button { width: 31px; height: 31px; font-size: 17px; }
+  .main { min-height: 0; }
+  .hud-player {
+    top: 5px; left: 6px; width: min(230px, 30vw) !important;
+    min-height: 42px; padding: 4px 6px; gap: 5px;
+  }
+  .hud-avatar { flex-basis: 30px; height: 32px; font-size: 20px; }
+  .hud-player-info { gap: 2px; }
+  .hud-player-info b { font-size: clamp(9px, 1.3vw, 12px) !important; }
+  .hud-player-info span { font-size: 10px !important; }
+  .hud-xp { height: 5px; }
+  .hud-xp small { display: none; }
+  .hud-quests {
+    top: 52px; left: 6px; width: min(190px, 25vw) !important;
+    max-height: 30%; overflow: auto; padding: 5px 7px;
+  }
+  .hud-quests h3 { margin-bottom: 3px; font-size: 11px; }
+  .hud-quest-row { gap: 5px; padding: 3px 2px; }
+  .hud-quest-icon { font-size: 17px; }
+  .hud-quest-row b, .hud-quest-row small { font-size: 9px; }
+  .hud-prestige {
+    top: 5px; right: 6px; min-width: 0; width: min(180px, 24vw);
+    padding: 4px 6px; gap: 5px;
+  }
+  .hud-prestige-icon { font-size: 20px; }
+  .hud-prestige b { font-size: 9px; }
+  .hud-prestige strong { font-size: 15px; }
+  .hud-prestige small { display: none; }
+  .hud-prestige button { width: 20px; height: 20px; }
+  .hud-free { left: 6px; bottom: 5px; min-width: 0; padding: 4px 6px; gap: 4px; }
+  .hud-free-icon { font-size: 17px; }
+  .hud-free b { font-size: 8px; }
+  .hud-free strong { font-size: 12px; }
+  .hud-gang-cta {
+    right: 6px; bottom: 5px; width: min(190px, 25vw);
+    min-height: 34px; padding: 4px 6px; gap: 4px;
+  }
+  .hud-gang-cta b { font-size: 11px; }
+  .hud-gang-people { font-size: 17px; }
+  .hud-gang-arrow { font-size: 14px; }
+  .collect-all {
+    top: 48px !important; right: 6px !important; bottom: auto !important;
+    width: 29px !important; height: 29px !important; min-height: 29px !important;
+    padding: 0 !important; font-size: 0 !important;
+  }
+  .collect-all::after { content: '⇩'; font-size: 17px !important; }
+  .nav {
+    flex: 0 0 auto;
+    gap: 4px;
+    padding: 3px 6px max(3px, env(safe-area-inset-bottom, 0px));
+  }
+  .nav button { padding: 3px 2px; font-size: 9px; }
+  .nav button span { font-size: 17px; }
+  .sheet { max-height: 68%; }
+}
