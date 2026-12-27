@@ -158,7 +158,7 @@ describe('здания не рисуются дважды', () => {
 
   it('привязка к клетке и один масштаб на все здания; глубина по экранной координате', () => {
     expect(yard).toContain('.setPosition(c.x, c.y)'); // точка привязки спрайта = центр клетки
-    expect(yard).toContain('this.tw / SPRITE_TILE_W'); // масштаб зависит только от ширины клетки
+    expect(yard).toContain('(this.tw * 1.42) / SPRITE_TILE_W'); // масштаб зависит только от ширины клетки
     expect(yard).toContain('DEPTH_BASE + c.y'); // перекрытие по изометрии: ниже на экране — ближе
   });
 
