@@ -3,7 +3,7 @@ import type { Env } from './env';
 /** Достаточно полей, чтобы проверять и настоящий env, и тестовые объекты */
 export type CheckedEnv = Pick<
   Env,
-  'MODE' | 'DEV_AUTH' | 'JWT_SECRET' | 'BOT_TOKEN' | 'CORS_ORIGIN' | 'DATABASE_URL'
+  'MODE' | 'DEV_AUTH' | 'JWT_SECRET' | 'BOT_TOKEN' | 'CORS_ORIGIN' | 'DATABASE_URL' | 'REDIS_URL'
 > &
   Partial<Pick<Env, 'parseIssues'>>;
 
@@ -83,6 +83,6 @@ export function productionProblems(e: CheckedEnv): string[] {
     );
   const c = corsProblem(e.CORS_ORIGIN);
   if (c) problems.push(c);
-  if (!e.DATABASE_URL) problems.push('DATABASE_URL не задан');
+  if (!e.DATABASE_URL) problems.push('DATABASE_URL не задан');\n  if (!e.REDIS_URL) problems.push('REDIS_URL не задан — Redis обязателен для распределённых лимитов и WebSocket в production');
   return problems;
 }
