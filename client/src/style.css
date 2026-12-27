@@ -504,7 +504,7 @@ table.t th {
 #yard canvas { position:relative; z-index:1; }
 .hud-player,.hud-quests,.hud-prestige,.hud-free,.hud-gang-cta {
   position:absolute; z-index:8; color:#f5f5f7; border:2px solid #8994a8; border-radius:12px;
-  background:linear-gradient(145deg,#303747f2,#111621f4); box-shadow:inset 0 1px #ffffff35,0 4px 12px #000a;
+  background:linear-gradient(145deg,#303747 0%,#111621 100%); box-shadow:inset 0 1px #ffffff35,0 4px 12px #000a;
 }
 .hud-player { top:10px;left:10px;width:min(340px,36%);min-height:82px;display:flex;align-items:center;gap:10px;padding:8px; }
 .hud-avatar { flex:0 0 62px;height:66px;border:2px solid #aeb9cb;border-radius:8px;background:linear-gradient(140deg,#24528a,#111827);display:grid;place-items:center;font-size:38px; }
@@ -793,12 +793,8 @@ input { background:#171b22;border-color:#656d7b; }
 .main {
   isolation: isolate;
   background-color: #242b2d;
-  background-image:
-    linear-gradient(180deg, #10151b38 0%, transparent 24%, transparent 70%, #0b1018a8 100%),
-    radial-gradient(ellipse at 50% 42%, #ffffff08 0%, #00000035 72%, #00000075 100%),
-    url('/art/assets/courtyard-background.png');
-  background-position: center center;
-  background-size: cover;
+  /* Courtyard pixels are rendered by Phaser; CSS must not draw a second copy. */
+  background-image: none;
 }
 .main::before {
   content: '';
@@ -1010,12 +1006,8 @@ input { background:#171b22;border-color:#656d7b; }
 }
 .main {
   background-color:#202a38;
-  background-image:
-    linear-gradient(180deg,#10151b22 0%,transparent 25%,transparent 72%,#080d16a8 100%),
-    radial-gradient(ellipse at 50% 45%,transparent 35%,#00000045 100%),
-    url('/art/assets/courtyard-background.png');
-  background-position:center center;
-  background-size:cover;
+  /* Keep the game world single-rendered by Phaser, including on mobile. */
+  background-image: none;
 }
 @media (orientation:portrait) {
   .topbar { gap:3px;padding:5px 4px; }
@@ -1482,16 +1474,13 @@ html, body {
 }
 
 
-/* Mobile yard edge fill: keep the transparent Phaser canvas backed by the courtyard art,
-   so zooming out never exposes black strips outside the world-image bounds. */
+/* Mobile yard fallback: layered ambient backdrop behind the Phaser world.
+   This fills portrait letterbox space without duplicating or distorting the courtyard
+   texture, and remains stationary while the camera moves the actual game world. */
 #yard {
-  background-color: #18202a !important;
-  background-image:
-    linear-gradient(180deg, #080d16a8 0%, #080d1618 24%, #080d1618 72%, #080d16b8 100%),
-    url('/art/assets/courtyard-background.png') !important;
-  background-position: center center !important;
-  background-size: cover !important;
-  background-repeat: no-repeat !important;
+  background:
+    radial-gradient(ellipse at 50% 48%, #344253 0%, #222e3d 34%, #18212d 68%, #101720 100%),
+    linear-gradient(135deg, #1a2431 0%, #263445 48%, #151e29 100%) !important;
 }
 
 
@@ -1850,4 +1839,38 @@ html, body {
   .nav button { padding: 3px 2px; font-size: 9px; }
   .nav button span { font-size: 17px; }
   .sheet { max-height: 68%; }
+}
+
+/* Task 10: keep the active tutorial card compact and out of the courtyard's
+   central building area on both portrait and landscape phone layouts. */
+@media screen and (max-width: 600px) {
+  .hud-quests.tutorial {
+    top: 96px !important;
+    left: 6px !important;
+    bottom: auto !important;
+    width: min(46vw, 190px) !important;
+    max-height: 92px !important;
+    overflow: hidden !important;
+    padding: 5px 6px !important;
+    border-radius: 8px !important;
+    background: rgb(17 24 34 / 94%) !important;
+    box-shadow: 0 3px 14px rgb(0 0 0 / 42%) !important;
+  }
+  .hud-quests.tutorial .tut-step { font-size: 8px !important; }
+  .hud-quests.tutorial .tut-title { display: block; font-size: 10px !important; line-height: 1.15 !important; }
+  .hud-quests.tutorial .tut-hint { font-size: 8px !important; line-height: 1.15 !important; margin-top: 2px !important; }
+  .hud-quests.tutorial .tut-bar { margin: 3px 0 !important; height: 3px !important; }
+  .hud-quests.tutorial .tut-go { min-height: 22px !important; padding: 2px 6px !important; font-size: 9px !important; }
+}
+@media screen and (orientation: landscape) and (max-height: 520px) {
+  .hud-quests.tutorial {
+    top: 5px !important;
+    left: calc(50% - 115px) !important;
+    bottom: auto !important;
+    width: min(230px, 29vw) !important;
+    max-height: 76px !important;
+    padding: 4px 6px !important;
+  }
+  .hud-quests.tutorial .tut-hint { display: none !important; }
+  .hud-quests.tutorial .tut-bar { margin: 2px 0 !important; }
 }

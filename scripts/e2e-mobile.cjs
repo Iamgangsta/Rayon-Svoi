@@ -18,6 +18,14 @@ const DEVICES = [
   { name: 'Pixel 5', profile: devices['Pixel 5'] },
   { name: 'Galaxy S9+', profile: devices['Galaxy S9+'] },
   {
+    name: 'iPhone 13 Landscape',
+    profile: {
+      ...devices['iPhone 13'],
+      viewport: { width: 844, height: 390 },
+      screen: { width: 844, height: 390 },
+    },
+  },
+  {
     name: 'Узкий 320x568',
     profile: {
       viewport: { width: 320, height: 568 },
