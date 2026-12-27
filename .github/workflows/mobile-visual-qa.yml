@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feature/concept-main-screen
   pull_request:
     branches:
       - main
@@ -97,6 +98,12 @@ jobs:
         run: node --experimental-strip-types scripts/test-yard-layout.mjs
       - name: Guard yard camera and background sync
         run: node --experimental-strip-types scripts/test-yard-camera-contract.mjs
+      - name: Verify approved concept screen on mobile
+        run: node scripts/concept-visual.mjs
+        env:
+          API_URL: http://127.0.0.1:3000
+          APP_URL: http://127.0.0.1:5173
+          SHOTS_DIR: concept-shots
       - name: Run mobile browser checks
         run: node scripts/e2e-mobile.cjs
         env:
