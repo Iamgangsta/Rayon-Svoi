@@ -3,7 +3,7 @@ import {
   BUILDINGS,
   BUILDING_BY_ID,
   RESOURCES,
-  START_CELLS,
+  BUILDING_TEST_CELLS,
   buildCost,
   buildTime,
   buildingPrestige,
@@ -72,7 +72,7 @@ describe.skipIf(!HAS_DB)('восемь зданий: все уровни по т
       if (!have.length) await ensure(p, r, cells);
     }
     await settle(p);
-    const cell = START_CELLS[cells.next++];
+    const cell = BUILDING_TEST_CELLS[cells.next++];
     const r = await call(app, 'POST', '/buildings/build', p.token, {
       cell,
       type,
