@@ -43,9 +43,12 @@ export async function trackEvent(c: Db, userId: number, name: string, props: obj
 }
 /** событие воронки — только первый раз у игрока */
 export async function trackOnce(c: Db, userId: number, name: string, props: object = {}) {
+  // Уникальный частичный индекс на (user_id, once_key) атомарно защищает
+  // одноразовые события от двух параллельных транзакций.
   await c.query(
-    `INSERT INTO events(user_id, name, props)
-     SELECT $1,$2,$3 WHERE NOT EXISTS (SELECT 1 FROM events WHERE user_id=$1 AND name=$2)`,
+    `INSERT INTO events(user_id, name, props, once_key)
+     VALUES ($1,$2,$3,$2)
+     ON CONFLICT (user_id, once_key) WHERE once_key IS NOT NULL DO NOTHING`,
     [userId, name, JSON.stringify(props)],
   );
 }
@@ -176,28 +179,39 @@ export async function addXp(c: Db, userId: number, xp: number) {
 }
 
 export async function checkAchievements(c: Db, userId: number) {
-  const p = await c.query(`SELECT achievements FROM player_profiles WHERE user_id=$1`, [userId]);
-  const have = new Set<string>(p.rows[0]?.achievements ?? []);
-  const next = new Set(have);
+  const earned = new Set<string>();
 
   const b = await c.query(
     `SELECT b.type, b.level FROM buildings b JOIN districts d ON d.id=b.district_id WHERE d.user_id=$1`,
     [userId],
   );
-  if (b.rowCount) next.add('first_build');
-  if (b.rows.some((x) => x.type === 'hq' && x.level >= 1)) next.add('hq_built');
-  if (b.rows.some((x) => x.level >= 3)) next.add('max_level');
+  if (b.rowCount) earned.add('first_build');
+  if (b.rows.some((x) => x.type === 'hq' && x.level >= 1)) earned.add('hq_built');
+  if (b.rows.some((x) => x.level >= 3)) earned.add('max_level');
   const g = await c.query(`SELECT 1 FROM gangs WHERE user_id=$1`, [userId]);
-  if (g.rowCount) next.add('gang_leader');
+  if (g.rowCount) earned.add('gang_leader');
   const d = await c.query(`SELECT id FROM districts WHERE user_id=$1`, [userId]);
-  if (d.rows[0] && districtLevelFromPrestige(prestigeOf(b.rows)) >= 3) next.add('level_3');
+  if (d.rows[0] && districtLevelFromPrestige(prestigeOf(b.rows)) >= 3) earned.add('level_3');
   const w = await c.query(`SELECT rubles FROM wallets WHERE user_id=$1`, [userId]);
-  if (w.rows[0]?.rubles >= 1000) next.add('rich');
+  if (w.rows[0]?.rubles >= 1000) earned.add('rich');
 
-  const valid = ACHIEVEMENTS.map((a) => a.id).filter((id) => next.has(id));
-  if (valid.length !== have.size) {
-    await c.query(`UPDATE player_profiles SET achievements=$2 WHERE user_id=$1`, [userId, valid]);
-  }
+  const valid = ACHIEVEMENTS.map((a) => a.id);
+  const newlyEarned = [...earned].filter((id) => valid.includes(id));
+  // UPDATE сам блокирует строку профиля. Объединяем с актуальным массивом в БД,
+  // а не заменяем его снимком из SELECT: так параллельные проверки не теряют
+  // достижение, записанное другой транзакцией. Сравнение по составу также
+  // корректно убирает устаревшие идентификаторы.
+  await c.query(
+    `UPDATE player_profiles
+     SET achievements = ARRAY(
+       SELECT DISTINCT achievement
+       FROM unnest(player_profiles.achievements || $2::text[]) AS achievement
+       WHERE achievement = ANY($3::text[])
+       ORDER BY achievement
+     )
+     WHERE user_id=$1`,
+    [userId, newlyEarned, valid],
+  );
 }
 
 // ---------- здания ----------
