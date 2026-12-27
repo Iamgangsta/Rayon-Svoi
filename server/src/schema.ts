@@ -126,6 +126,11 @@ CREATE TABLE IF NOT EXISTS events (
   props JSONB NOT NULL DEFAULT '{}',
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- once_key заполняется только для одноразовых событий; обычная аналитика
+-- по-прежнему может содержать много событий с одинаковым name.
+ALTER TABLE events ADD COLUMN IF NOT EXISTS once_key TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS events_once_user_name_idx
+  ON events(user_id, once_key) WHERE once_key IS NOT NULL;
 CREATE INDEX IF NOT EXISTS events_name_idx ON events(name, created_at);
 CREATE INDEX IF NOT EXISTS events_user_idx ON events(user_id, name);
 CREATE TABLE IF NOT EXISTS chat_messages (
