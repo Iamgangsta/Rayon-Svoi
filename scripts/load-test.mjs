@@ -1,85 +1,189 @@
-// Нагрузочный прогон: N игроков одновременно проходят онбординг, строят, собирают, смотрят рейтинг и соперников.
-// Запуск: API_URL=http://localhost:3000 PLAYERS=200 node scripts/load-test.mjs  (сервер с DEV_AUTH=true, админ dev:1)
+// Безопасный локальный нагрузочный прогон: отдельная тестовая БД, только loopback API.
+// Запуск: API_URL=http://127.0.0.1:3000 PLAYERS=200 pnpm load
 import { randomUUID } from 'node:crypto';
-const API = process.env.API_URL || 'http://localhost:3000';
-const N = Number(process.env.PLAYERS || 200);
+
+const API = process.env.API_URL || 'http://127.0.0.1:3000';
+const N = Number(process.env.PLAYERS || 20);
+const CONFIRMED_DB = process.env.LOAD_TEST_CONFIRM_DATABASE;
+const TIMEOUT_MS = 15_000;
 const lat = [];
-async function call(method, path, token, body) {
-  const t0 = performance.now();
-  const r = await fetch(API + path, {
-    method,
-    headers: {
-      'content-type': 'application/json',
-      ...(token ? { authorization: 'Bearer ' + token } : {}),
-    },
-    body: body ? JSON.stringify(body) : method === 'GET' ? undefined : '{}',
-  });
-  lat.push(performance.now() - t0);
-  return { status: r.status, body: await r.json().catch(() => ({})) };
-}
 const errs = {};
-const note = (k) => (errs[k] = (errs[k] ?? 0) + 1);
-const admin = (await call('POST', '/auth/telegram', null, { dev: { id: 1, name: 'Админ' } })).body
-  .token;
-const base = 50000 + Math.floor(Math.random() * 40000);
+const note = (key) => (errs[key] = (errs[key] ?? 0) + 1);
+
+let target;
+try {
+  target = new URL(API);
+} catch {
+  throw new Error('API_URL должен быть корректным URL, например http://127.0.0.1:3000');
+}
+if (!['http:', 'https:'].includes(target.protocol)) {
+  throw new Error('Разрешены только HTTP/HTTPS адреса API_URL');
+}
+if (!['localhost', '127.0.0.1', '::1'].includes(target.hostname)) {
+  throw new Error(
+    'Защита от случайной нагрузки на production: этот прогон разрешён только на localhost/127.0.0.1/::1. Удалённые адреса не поддерживаются.',
+  );
+}
+if (target.username || target.password || target.search || target.hash) {
+  throw new Error('API_URL не должен содержать логин, пароль, query-параметры или hash');
+}
+if (CONFIRMED_DB !== 'rayon_load') {
+  throw new Error('Для защиты данных явно подтвердите отдельную локальную БД: LOAD_TEST_CONFIRM_DATABASE=rayon_load');
+}
+if (!Number.isInteger(N) || N < 1 || N > 200) {
+  throw new Error('Для первого этапа PLAYERS должен быть целым числом от 1 до 200');
+}
+
+async function call(method, path, token, body) {
+  const started = performance.now();
+  try {
+    const response = await fetch(new URL(path, target), {
+      method,
+      headers: {
+        'content-type': 'application/json',
+        ...(token ? { authorization: 'Bearer ' + token } : {}),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    lat.push(performance.now() - started);
+    return {
+      status: response.status,
+      body: await response.json().catch(() => ({})),
+    };
+  } catch (error) {
+    lat.push(performance.now() - started);
+    note('network_or_timeout');
+    return { status: 0, body: {}, error: String(error) };
+  }
+}
+
+// Проверяем, что тестовый сервер и его зависимости доступны до создания тестовых игроков.
+const health = await call('GET', '/health');
+if (health.status !== 200 || health.body?.ok !== true) {
+  throw new Error(
+    `Тест остановлен: /health вернул HTTP ${health.status}. Проверьте локальный API, PostgreSQL и Redis. Никакие тестовые игроки не созданы.`,
+  );
+}
+
+const adminAuth = await call('POST', '/auth/telegram', null, {
+  dev: { id: 1, name: 'Админ нагрузочного теста' },
+});
+const admin = adminAuth.body?.token;
+if (adminAuth.status !== 200 || !admin) {
+  throw new Error(
+    'Не удалось получить dev-токен администратора. Для локального сервера задайте DEV_AUTH=true и ADMIN_TG_IDS=dev:1.',
+  );
+}
+
+// Уникальный диапазон dev Telegram ID для повторных прогонов без пересечения с прошлыми запусками.
+const base = 1_000_000_000_000 + Date.now() * N;
 
 async function player(i) {
   const id = base + i;
-  const a = (await call('POST', '/auth/telegram', null, { dev: { id, name: 'Нагрузка ' + id } }))
-    .body;
-  const t = a.token;
-  const r1 = await call('POST', '/district', t, {
+  const auth = await call('POST', '/auth/telegram', null, {
+    dev: { id, name: 'Нагрузка ' + id },
+  });
+  const token = auth.body?.token;
+  if (auth.status !== 200 || !token) {
+    note('auth:' + auth.status);
+    return;
+  }
+
+  const district = await call('POST', '/district', token, {
     name: 'Район' + id,
     emblem: '🦅',
     color: '#e74c3c',
   });
-  if (r1.status !== 200) return note('district:' + r1.status);
-  const r2 = await call('POST', '/gang', t, { name: 'Банда' + id, emblem: '🐺', motto: '' });
-  if (r2.status !== 200) return note('gang:' + r2.status);
-  const cells = [7, 8, 9, 10, 13, 14];
-  const ops = [
-    call('POST', '/buildings/build', t, {
+  if (district.status !== 200 || !district.body?.district?.id) {
+    note('district:' + district.status);
+    return;
+  }
+
+  const gang = await call('POST', '/gang', token, {
+    name: 'Банда' + id,
+    emblem: '🐺',
+    motto: '',
+  });
+  if (gang.status !== 200) note('gang:' + gang.status);
+
+  const cells = [7, 8, 9];
+  const operations = [
+    call('POST', '/buildings/build', token, {
       cell: cells[0],
       type: 'kiosk',
       operationId: randomUUID(),
     }),
-    call('POST', '/buildings/build', t, {
+    call('POST', '/buildings/build', token, {
       cell: cells[1],
       type: 'garage',
       operationId: randomUUID(),
     }),
-    call('POST', '/buildings/build', t, {
+    // Третья постройка может быть отклонена правилами/остатком ресурсов; 4xx здесь ожидаемы.
+    call('POST', '/buildings/build', token, {
       cell: cells[2],
       type: 'garage',
       operationId: randomUUID(),
-    }), // не хватит ресурсов — ожидаемо
-    call('POST', '/quests/t_district/claim', t, { operationId: randomUUID() }),
-    call('POST', '/quests/t_district/claim', t, { operationId: randomUUID() }), // дубль — ожидаемо 400
-    call('GET', '/leaderboard?type=gangs', t),
-    call('GET', '/me/state', t),
+    }),
+    call('POST', '/quests/t_district/claim', token, { operationId: randomUUID() }),
+    call('POST', '/quests/t_district/claim', token, { operationId: randomUUID() }),
+    call('GET', '/leaderboard?type=gangs', token),
+    call('GET', '/me/state', token),
   ];
-  const res = await Promise.all(ops);
-  res.forEach((x, k) => {
-    if (x.status >= 500) note('5xx:' + k);
+  const results = await Promise.all(operations);
+  results.forEach((result, index) => {
+    if (result.status === 0 || result.status >= 500) note('parallel_request_' + index + ':' + result.status);
   });
-  const did = r1.body.district.id;
-  const rv = await call('GET', `/rivals/${did}`, t);
-  if (rv.status !== 200) note('rival:' + rv.status);
-  const s = await call('GET', '/rivals/search?q=' + encodeURIComponent('Район' + id), t);
-  if (s.status !== 200) note('search:' + s.status);
+
+  const districtId = district.body.district.id;
+  const rival = await call('GET', `/rivals/${districtId}`, token);
+  if (rival.status !== 200) note('rival:' + rival.status);
+
+  const search = await call(
+    'GET',
+    '/rivals/search?q=' + encodeURIComponent('Район' + id),
+    token,
+  );
+  if (search.status !== 200) note('search:' + search.status);
 }
 
-const t0 = performance.now();
-await Promise.all(Array.from({ length: N }, (_, i) => player(i)));
-const total = (performance.now() - t0) / 1000;
-lat.sort((a, b) => a - b);
-const maxLat = lat[lat.length - 1];
-const p = (q) => lat[Math.min(lat.length - 1, Math.floor(lat.length * q))].toFixed(0);
-const rec = (await call('GET', '/admin/reconcile', admin)).body;
+const started = performance.now();
+await Promise.all(Array.from({ length: N }, (_, index) => player(index)));
+const elapsedSec = (performance.now() - started) / 1000;
+
+const sorted = [...lat].sort((a, b) => a - b);
+const percentile = (q) =>
+  sorted.length
+    ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))].toFixed(0)
+    : 'n/a';
+const maxLatency = sorted.length ? sorted[sorted.length - 1].toFixed(0) : 'n/a';
+
+const reconciliation = await call('GET', '/admin/reconcile', admin);
+const issues = reconciliation.body?.issues;
+const prestigeIssues = reconciliation.body?.prestigeIssues;
+if (reconciliation.status !== 200 || !Array.isArray(issues) || !Array.isArray(prestigeIssues)) {
+  note('admin_reconcile:' + reconciliation.status);
+}
+
 console.log(
-  `игроков: ${N}, запросов: ${lat.length}, время: ${total.toFixed(1)} с (${(lat.length / total).toFixed(0)} запр/с)`,
+  `игроков: ${N}, запросов: ${lat.length}, время: ${elapsedSec.toFixed(1)} с (${(lat.length / Math.max(elapsedSec, 0.001)).toFixed(0)} запросов/с)`,
 );
-console.log(`задержка, мс: p50=${p(0.5)} p95=${p(0.95)} p99=${p(0.99)} max=${maxLat.toFixed(0)}`);
+console.log(
+  `задержка, мс: p50=${percentile(0.5)} p95=${percentile(0.95)} p99=${percentile(0.99)} max=${maxLatency}`,
+);
 console.log('непредвиденные ошибки:', JSON.stringify(errs));
-console.log('сверка ledger, расхождений:', rec.issues.length);
-process.exit(rec.issues.length || Object.keys(errs).length ? 1 : 0);
+console.log('расхождения ledger:', Array.isArray(issues) ? issues.length : 'проверка не выполнена');
+console.log(
+  'расхождения престижа:',
+  Array.isArray(prestigeIssues) ? prestigeIssues.length : 'проверка не выполнена',
+);
+
+if (
+  Object.keys(errs).length ||
+  !Array.isArray(issues) ||
+  !Array.isArray(prestigeIssues) ||
+  issues.length ||
+  prestigeIssues.length
+) {
+  process.exitCode = 1;
+}
