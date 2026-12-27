@@ -4,7 +4,7 @@ import type { WebSocket } from 'ws';
 import { LIMITS, type ChatMessageDTO } from '@rayon/shared';
 import { pool, tx } from './db';
 import { env } from './env';
-import { allow } from './ratelimit';
+import { acquireSocketLease, allow, consumeWebSocketTicket, onChatMessage, publishChat, redisReady, refreshSocketLease, releaseSocketLease } from './ratelimit';
 import { trackQuest } from './game';
 import { containsBanned } from './validation';
 
@@ -18,7 +18,7 @@ const HEARTBEAT_MS = 30_000;
 const byUser = new Map<number, Set<WebSocket>>();
 const all = new Set<WebSocket>();
 /** Использованные тикеты (jti → время истечения): тикет одноразовый */
-const usedTickets = new Map<string, number>();
+
 
 export function closeUserSockets(uid: number, code = 4003, reason = 'banned') {
   for (const s of byUser.get(uid) ?? []) s.close(code, reason);
@@ -59,7 +59,7 @@ export function registerChat(app: FastifyInstance, authenticate: Auth) {
     return r.rows.reverse().map(rowToDto);
   });
 
-  const hb = setInterval(() => {
+  const unsubscribe = onChatMessage((payload) => {\n    for (const s of all) if (s.readyState === 1) s.send(payload);\n  });\n\n  const hb = setInterval(() => {
     for (const s of all) {
       const sock = s as WebSocket & { alive?: boolean };
       if (sock.alive === false) {
@@ -74,7 +74,7 @@ export function registerChat(app: FastifyInstance, authenticate: Auth) {
   }, HEARTBEAT_MS);
   hb.unref();
   app.addHook('onClose', async () => {
-    clearInterval(hb);
+    clearInterval(hb);\n    unsubscribe();
   });
 
   app.get('/ws/chat', { websocket: true }, async (socket: WebSocket, req) => {
