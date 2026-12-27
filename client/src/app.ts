@@ -460,7 +460,7 @@ function renderShell() {
     switchTab(action);
   });
   main.append(conceptScreen);
-  root.classList.add('concept-main-enabled');
+  root.classList.add('concept-main-enabled', 'concept-screen-active');
   navEl = h('div', { class: 'nav' });
   root.append(topbar, main, navEl);
   yard = createYard(yardEl, { getView: currentView, now, onCell: (cell) => { selectedCell = cell; renderSheet(); } });
@@ -626,6 +626,7 @@ function switchTab(t: Tab) {
   tab = t;
   renderNav();
   const isYard = t === 'yard';
+  root.classList.toggle('concept-screen-active', isYard);
   // HUD двора не должен перекрывать самостоятельные экраны меню.
   root.querySelector('.main')?.classList.toggle('is-yard', isYard);
   // не display:none — иначе Phaser теряет размер холста (0x0) и двор пропадает после смены вкладки
