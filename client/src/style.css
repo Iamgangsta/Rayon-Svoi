@@ -1840,3 +1840,37 @@ html, body {
   .nav button span { font-size: 17px; }
   .sheet { max-height: 68%; }
 }
+
+/* Task 10: keep the active tutorial card compact and out of the courtyard's
+   central building area on both portrait and landscape phone layouts. */
+@media screen and (max-width: 600px) {
+  .hud-quests.tutorial {
+    top: auto !important;
+    left: 6px !important;
+    bottom: 46px !important;
+    width: min(46vw, 190px) !important;
+    max-height: 92px !important;
+    overflow: hidden !important;
+    padding: 5px 6px !important;
+    border-radius: 8px !important;
+    background: rgb(17 24 34 / 94%) !important;
+    box-shadow: 0 3px 14px rgb(0 0 0 / 42%) !important;
+  }
+  .hud-quests.tutorial .tut-step { font-size: 8px !important; }
+  .hud-quests.tutorial .tut-title { display: block; font-size: 10px !important; line-height: 1.15 !important; }
+  .hud-quests.tutorial .tut-hint { font-size: 8px !important; line-height: 1.15 !important; margin-top: 2px !important; }
+  .hud-quests.tutorial .tut-bar { margin: 3px 0 !important; height: 3px !important; }
+  .hud-quests.tutorial .tut-go { min-height: 22px !important; padding: 2px 6px !important; font-size: 9px !important; }
+}
+@media screen and (orientation: landscape) and (max-height: 520px) {
+  .hud-quests.tutorial {
+    top: 5px !important;
+    left: 245px !important;
+    bottom: auto !important;
+    width: min(230px, 29vw) !important;
+    max-height: 76px !important;
+    padding: 4px 6px !important;
+  }
+  .hud-quests.tutorial .tut-hint { display: none !important; }
+  .hud-quests.tutorial .tut-bar { margin: 2px 0 !important; }
+}
