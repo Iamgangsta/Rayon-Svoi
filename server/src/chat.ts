@@ -88,16 +88,15 @@ export function registerChat(app: FastifyInstance, authenticate: Auth) {
       return;
     }
     for (const s of all) {
-      const sock = s as WebSocket & { alive?: boolean; leaseId?: string };
+      const sock = s as WebSocket & { alive?: boolean; leaseId?: string; uid?: number };
       if (sock.alive === false) {
         sock.terminate();
         continue;
       }
       sock.alive = false;
       sock.ping();
-      const uid = [...byUser.entries()].find(([, sockets]) => sockets.has(s))?.[0];
-      if (uid !== undefined && sock.leaseId) {
-        void refreshSocketLease(uid, sock.leaseId).catch(() => {
+      if (sock.uid !== undefined && sock.leaseId) {
+        void refreshSocketLease(sock.uid, sock.leaseId).catch(() => {
           sock.terminate();
         });
       }
@@ -110,7 +109,7 @@ export function registerChat(app: FastifyInstance, authenticate: Auth) {
   });
 
   app.get('/ws/chat', { websocket: true }, async (socket: WebSocket, req) => {
-    const sock = socket as WebSocket & { alive?: boolean; leaseId?: string };
+    const sock = socket as WebSocket & { alive?: boolean; leaseId?: string; uid?: number };
     const fail = (code: string, message: string, wsCode = 1008) => {
       if (socket.readyState === 1) socket.send(JSON.stringify({ type: 'error', code, message }));
       socket.close(wsCode, code);
@@ -147,6 +146,7 @@ export function registerChat(app: FastifyInstance, authenticate: Auth) {
       oldest.close(4009, 'too_many_connections');
     }
     sock.leaseId = leaseId;
+    sock.uid = uid;
     mine.add(socket);
     all.add(socket);
     sock.alive = true;
