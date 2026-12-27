@@ -83,6 +83,7 @@ export function productionProblems(e: CheckedEnv): string[] {
     );
   const c = corsProblem(e.CORS_ORIGIN);
   if (c) problems.push(c);
-  if (!e.DATABASE_URL) problems.push('DATABASE_URL не задан');\n  if (!e.REDIS_URL) problems.push('REDIS_URL не задан — Redis обязателен для распределённых лимитов и WebSocket в production');
+  if (!e.DATABASE_URL) problems.push('DATABASE_URL не задан');
+  if (!e.REDIS_URL) problems.push('REDIS_URL не задан — Redis обязателен для распределённых лимитов и WebSocket в production');
   return problems;
 }
