@@ -145,12 +145,11 @@ WITH ranked_once_events AS (
     'tutorial_completed',
     'onboarding_gang_created'
   ]::text[])
-    AND once_key IS NULL
 )
 UPDATE events e
 SET once_key = e.name
 FROM ranked_once_events r
-WHERE e.id = r.id AND r.rn = 1;
+WHERE e.id = r.id AND r.rn = 1 AND e.once_key IS NULL;
 
 CREATE UNIQUE INDEX IF NOT EXISTS events_once_user_name_idx
   ON events(user_id, once_key) WHERE once_key IS NOT NULL;
