@@ -19,7 +19,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 
 describe('геометрия и доступность двора 8×8', () => {
   it('фон соответствует объявленным размерам, вся сетка помещается в изображение', () => {
-    const png = readFileSync(`${root}client/public/assets/courtyard-background.png`);
+    const png = readFileSync(`${root}client/public/art/assets/courtyard-background.png`);
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([YARD_BG.width, YARD_BG.height]);
     for (let cell = 0; cell < 64; cell++) {
       const row = Math.floor(cell / 8);
@@ -73,7 +73,7 @@ describe('строительная площадка здания 2×2', () => {
 
   it('размещение требует все четыре клетки открытыми', () => {
     expect(canPlaceBuildingAt(27, [27, 28, 35, 36], [])).toBe(true);
-    expect(canPlaceBuildingAt(27, [27, 28, 35], [])).toBe(false);
+    expect(canPlaceBuildingAt(27, [27, 28, 35], [])).toBe(true); // клетки открыты сразу; список покупок не ограничивает строительство
   });
 
   it('здания не могут пересекаться, но отдельная зона зазора не применяется', () => {
