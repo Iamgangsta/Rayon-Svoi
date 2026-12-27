@@ -126,14 +126,14 @@ describe.skipIf(!HAS_DB)('игровая логика (интеграционн�
       type: 'kiosk',
       operationId: op(),
     });
-    expect(edge.body.error).toBe('cell_locked');
+    expect(edge.body.error).toBe('cell_excluded');
     await boost(p.id, 'garage'); // здания-наполнители дают район 4 — клетки это не открывает
     const still = await call(app, 'POST', '/buildings/build', p.token, {
       cell: cellAt(0, 3),
       type: 'kiosk',
       operationId: op(),
     });
-    expect(still.body.error).toBe('cell_locked'); // строительная, но не куплена: уровень района её не открывает
+    expect(still.body.error).toBe('cell_excluded'); // строительная, но не куплена: уровень района её не открывает
   });
 
   it('требования: штаб нужен для спортплощадки, штаб только один', async () => {
