@@ -1,4 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { checkAchievements, trackOnce } from '../src/game';
+import { tx } from '../src/db';
 import {
   HAS_DB,
   boost,
@@ -48,6 +50,70 @@ describe.skipIf(!HAS_DB)('игровая логика (интеграционн�
     const state = await call(app, 'GET', '/me/state', p.token);
     expect(state.status).toBe(200);
     expect(state.body.district.buildings.find((b: any) => b.id === id).level).toBe(1);
+  });
+
+  it('одноразовое аналитическое событие записывается только один раз при параллельных вызовах', async () => {
+    const p = await login(app, 54);
+    await Promise.all(
+      Array.from({ length: 20 }, () =>
+        tx((c) => trackOnce(c, p.id, 'parallel_once_test', { source: 'test' })),
+      ),
+    );
+    const rows = await sql(
+      `SELECT count(*)::int AS count FROM events WHERE user_id=$1 AND once_key='parallel_once_test'`,
+      [p.id],
+    );
+    expect(rows[0].count).toBe(1);
+  });
+
+  it('достижения обновляются при одинаковом количестве старого и нового идентификаторов', async () => {
+    const p = await login(app, 55);
+    await call(app, 'POST', '/district', p.token, {
+      name: 'Проверочный',
+      emblem: '🐺',
+      color: '#3498db',
+    });
+    const district = (await sql(`SELECT id FROM districts WHERE user_id=$1`, [p.id]))[0];
+    await sql(
+      `INSERT INTO buildings(district_id, cell, type, level) VALUES ($1, $2, 'kiosk', 1)`,
+      [district.id, 27],
+    );
+    await sql(
+      `UPDATE player_profiles SET achievements=ARRAY['obsolete_achievement'] WHERE user_id=$1`,
+      [p.id],
+    );
+
+    await tx((c) => checkAchievements(c, p.id));
+
+    const profile = (await sql(`SELECT achievements FROM player_profiles WHERE user_id=$1`, [p.id]))[0];
+    expect(profile.achievements).toContain('first_build');
+    expect(profile.achievements).not.toContain('obsolete_achievement');
+  });
+
+  it('параллельные проверки достижений сохраняют все заработанные достижения', async () => {
+    const p = await login(app, 56);
+    await call(app, 'POST', '/district', p.token, {
+      name: 'Соседний',
+      emblem: '🦅',
+      color: '#e74c3c',
+    });
+    const district = (await sql(`SELECT id FROM districts WHERE user_id=$1`, [p.id]))[0];
+    await sql(
+      `INSERT INTO buildings(district_id, cell, type, level) VALUES ($1, $2, 'kiosk', 1)`,
+      [district.id, 27],
+    );
+    await sql(
+      `INSERT INTO gangs(user_id, district_id, name, name_lower, emblem, motto)
+       VALUES ($1, $2, 'Тестовая банда', 'тестовая банда', '🐺', '')`,
+      [p.id, district.id],
+    );
+
+    await Promise.all(
+      Array.from({ length: 12 }, () => tx((c) => checkAchievements(c, p.id))),
+    );
+
+    const profile = (await sql(`SELECT achievements FROM player_profiles WHERE user_id=$1`, [p.id]))[0];
+    expect(profile.achievements).toEqual(expect.arrayContaining(['first_build', 'gang_leader']));
   });
 
   it('вход без подписи и без токена отклоняется', async () => {
