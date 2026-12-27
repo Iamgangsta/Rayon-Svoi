@@ -10,10 +10,10 @@ const APP = process.env.APP_URL || 'http://127.0.0.1:5173';
 const OUT = process.env.SHOTS_DIR || 'concept-shots';
 fs.mkdirSync(OUT, { recursive: true });
 
-async function api(path, body) {
+async function api(path, body, token) {
   const response = await fetch(API + path, {
     method: body ? 'POST' : 'GET',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await response.json().catch(() => ({}));
@@ -23,7 +23,7 @@ async function api(path, body) {
 
 const id = 780000000 + Math.floor(Math.random() * 10000000);
 const auth = await api('/auth/telegram', { dev: { id, name: 'Concept QA' } });
-await api('/district', { name: 'Concept QA', emblem: '🐺', color: '#9b59b6' });
+await api('/district', { name: 'Concept QA', emblem: '🐺', color: '#9b59b6' }, auth.token);
 
 const browser = await chromium.launch({ headless: true });
 const results = [];
