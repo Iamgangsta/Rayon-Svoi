@@ -12,6 +12,8 @@ assert.match(scene, /cam\.setZoom\(this\.dpr \* this\.fit \* this\.uz\)/, 'camer
 assert.match(scene, /cam\.centerOn\(YARD_BG\.width \/ 2 \+ this\.offX, YARD_BG\.height \/ 2 \+ this\.offY\)/, 'camera pan must move the shared world');
 assert.match(scene, /Phaser\.Math\.Clamp\(pinchStart\.zoom \* distance\(a, b\) \/ pinchStart\.distance, 0\.48, 2\.4\)/, 'pinch zoom must stay in the supported range');
 assert.match(css, /\.main\s*\{[^}]*background-image:\s*none\s*!important/s, 'CSS must not render a second stationary courtyard background');
+assert.doesNotMatch(css, /courtyard-background\.png/, 'courtyard art must be rendered only once by Phaser; CSS must not add a stationary duplicate');
+assert.match(css, /#yard\s*\{[^}]*background:\s*#18202a\s*!important/s, 'yard fallback must remain a solid color behind the transparent Phaser canvas');
 assert.match(css, /touch-action:\s*none/, 'canvas must suppress browser touch gestures so Phaser owns pan/pinch');
 
 console.log('Yard camera contract passed: single Phaser background, shared camera transform, wide-range pinch zoom, and mobile touch ownership.');
