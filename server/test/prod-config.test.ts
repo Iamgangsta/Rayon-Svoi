@@ -10,6 +10,7 @@ const REAL_TOKEN = '7012345678:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw0';
 const prod = {
   NODE_ENV: 'production',
   DATABASE_URL: 'postgres://rayon:Zx83kLmq@db.internal:5432/rayon',
+  REDIS_URL: 'redis://127.0.0.1:6379',
   JWT_SECRET: REAL_SECRET,
   BOT_TOKEN: REAL_TOKEN,
   CORS_ORIGIN: 'https://game.example.com',
@@ -206,7 +207,7 @@ describe('production: dev-вход закрыт и на уровне маршр�
     const code = `
       process.env.NODE_ENV='${nodeEnv}'; process.env.DEV_AUTH='true';
       process.env.JWT_SECRET='${REAL_SECRET}'; process.env.BOT_TOKEN='${REAL_TOKEN}';
-      process.env.CORS_ORIGIN='https://game.example.com'; process.env.LOG_LEVEL='silent';
+      process.env.CORS_ORIGIN='https://game.example.com'; process.env.REDIS_URL='redis://127.0.0.1:6379'; process.env.LOG_LEVEL='silent';
       const { buildApp } = require('./src/app'); const { env } = require('./src/env');
       (async()=>{ const app=await buildApp(); await app.ready();
         const r=await app.inject({method:'POST',url:'/auth/telegram',payload:{dev:{id:'77',name:'x'}}});

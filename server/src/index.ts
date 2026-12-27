@@ -25,7 +25,7 @@ async function main() {
     process.exit(78);
   }
   await migrate();
-  initRedis(env.REDIS_URL);
+  await initRedis(env.REDIS_URL, env.MODE === 'strict');
   const app = await buildApp();
   await app.listen({ port: env.PORT, host: '0.0.0.0' });
 

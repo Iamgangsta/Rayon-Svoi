@@ -23,7 +23,7 @@
 - Render Free web service может засыпать после бездействия; первый запрос после сна медленный.
 - Бесплатный сервис не предназначен для постоянного production и имеет лимиты/ограничения Render.
 - Neon Free тоже имеет квоты и может приостанавливать неактивные вычисления.
-- Redis необязателен: код проекта при пустом `REDIS_URL` использует лимитер в памяти. При одном инстансе подходит для пробного запуска.
+- Redis обязателен для production-конфигурации: создайте Redis instance (например, Redis-compatible managed service) и укажите его private connection URL в `REDIS_URL` у `rayon-svoi-api`. Без Redis production API откажется запускаться. Локальная разработка в `NODE_ENV=development` может работать с in-memory fallback только на одном экземпляре.
 - Telegram вход работает только с корректным `BOT_TOKEN` и `initData` из Mini App. DEV_AUTH остаётся выключенным.
 
 ## Проверки

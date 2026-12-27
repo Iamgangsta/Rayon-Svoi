@@ -5,7 +5,7 @@ export type CheckedEnv = Pick<
   Env,
   'MODE' | 'DEV_AUTH' | 'JWT_SECRET' | 'BOT_TOKEN' | 'CORS_ORIGIN' | 'DATABASE_URL'
 > &
-  Partial<Pick<Env, 'parseIssues'>>;
+  Partial<Pick<Env, 'parseIssues' | 'REDIS_URL'>>;
 
 /** Секреты из примеров, документации и тестов — боевыми быть не могут */
 const KNOWN_SECRETS = [
@@ -84,5 +84,6 @@ export function productionProblems(e: CheckedEnv): string[] {
   const c = corsProblem(e.CORS_ORIGIN);
   if (c) problems.push(c);
   if (!e.DATABASE_URL) problems.push('DATABASE_URL не задан');
+  if (!e.REDIS_URL) problems.push('REDIS_URL не задан — Redis обязателен для распределённых лимитов и WebSocket в production');
   return problems;
 }

@@ -6,7 +6,7 @@ import { ZodError } from 'zod';
 import { pool } from './db';
 import { env } from './env';
 import { GameError } from './errors';
-import { allow } from './ratelimit';
+import { allow, redisReady } from './ratelimit';
 import { registerRoutes } from './routes';
 import { registerAdmin } from './admin';
 import { registerRivals } from './rivals';
@@ -72,9 +72,12 @@ export async function buildApp() {
     }
   }
 
-  app.get('/health', async () => {
+  app.get('/health', async (_req, reply) => {
     await pool.query('SELECT 1');
-    return { ok: true };
+    if (env.MODE === 'strict' && !redisReady()) {
+      return reply.status(503).send({ ok: false, dependencies: { postgres: true, redis: false } });
+    }
+    return { ok: true, dependencies: { postgres: true, redis: redisReady() } };
   });
 
   registerRoutes(app, authenticate);

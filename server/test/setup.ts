@@ -8,5 +8,5 @@ process.env.DEV_AUTH = 'true';
 process.env.JWT_SECRET = 'test-secret-test-secret-test-secret-123';
 process.env.ADMIN_TG_IDS = 'dev:1';
 process.env.CORS_ORIGIN = '*';
-process.env.REDIS_URL = '';
+// Preserve REDIS_URL supplied by CI so Redis integration tests can run.
 process.env.LOG_LEVEL = 'silent';

@@ -26,7 +26,7 @@ services:
       - key: INITDATA_MAX_AGE_SEC
         value: 86400
       - key: REDIS_URL
-        value: ''
+        sync: false
   - type: web
     name: rayon-svoi-client
     runtime: static
