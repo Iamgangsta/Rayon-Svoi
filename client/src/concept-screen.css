@@ -67,8 +67,8 @@
 
 /* The concept artwork already contains the full HUD and footer. Hide the old
    separately-rendered chrome while this screen is active to avoid duplicates. */
-#app.concept-main-enabled > .topbar,
-#app.concept-main-enabled > .nav {
+#app.concept-main-enabled.concept-screen-active > .topbar,
+#app.concept-main-enabled.concept-screen-active > .nav {
   display: none !important;
 }
 #app.concept-main-enabled > .main {
@@ -81,3 +81,5 @@
   position: absolute;
   inset: 0;
 }
+
+#app.concept-main-enabled:not(.concept-screen-active) .concept-screen { display: none; }
