@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { QUEST_BY_ID, START_CELLS, TUTORIAL_DONE, TUTORIAL_STAGES, TUTORIAL_TOTAL } from '@rayon/shared';
+import { QUEST_BY_ID, TUTORIAL_DONE, TUTORIAL_STAGES, TUTORIAL_TOTAL } from '@rayon/shared';
 import {
   HAS_DB,
   call,
@@ -30,6 +30,7 @@ describe.skipIf(!HAS_DB)('обучение: последовательное с�
     admin = await login(app, 1, 'Админ');
   });
 
+  const tutorialCells = [18, 20, 34, 36]; // четыре непересекающиеся площадки 2×2 внутри стартовой зоны
   const newbie = async () => {
     const p = await onboarded(app, n++, undefined, { tutorial: true });
     await grant(app, admin.token, p.id, 'rubles', 5000);
@@ -66,16 +67,16 @@ describe.skipIf(!HAS_DB)('обучение: последовательное с�
 
   /** Проходит обучение до конца. Возвращает игрока на этапе 6 */
   async function finishTutorial(p: any) {
-    expect((await build(p, 'kiosk', START_CELLS[0])).status).toBe(200);
+    expect((await build(p, 'kiosk', tutorialCells[0])).status).toBe(200);
     await finishBuilds(p.id);
-    expect((await build(p, 'garage', START_CELLS[1])).status).toBe(200);
+    expect((await build(p, 'garage', tutorialCells[1])).status).toBe(200);
     await finishBuilds(p.id);
     await state(p);
     await ago(await idOf(p, 'garage'), 2);
     expect((await collect(p, await idOf(p, 'garage'))).status).toBe(200);
-    expect((await build(p, 'hq', START_CELLS[2])).status).toBe(200);
+    expect((await build(p, 'hq', tutorialCells[2])).status).toBe(200);
     await finishBuilds(p.id);
-    expect((await build(p, 'bench', START_CELLS[3])).status).toBe(200);
+    expect((await build(p, 'bench', tutorialCells[3])).status).toBe(200);
     await finishBuilds(p.id);
     expect(await stage(p)).toBe(TUTORIAL_DONE);
   }
@@ -103,7 +104,7 @@ describe.skipIf(!HAS_DB)('обучение: последовательное с�
   it('2. нельзя перескочить обязательный этап: «будущие» здания закрыты, ранний забор награды отказан', async () => {
     const p = await newbie();
     for (const type of ['garage', 'hq', 'bench', 'sportground', 'gym', 'market', 'club']) {
-      const r = await build(p, type, START_CELLS[5]);
+      const r = await build(p, type, tutorialCells[3]);
       expect(r.status, type).toBe(400);
       expect(r.body.error, type).toBe('tutorial_locked');
     }
@@ -111,13 +112,13 @@ describe.skipIf(!HAS_DB)('обучение: последовательное с�
     // награду нельзя забрать вручную, пока этап не выполнен
     expect((await claim(p, 't_build')).status).toBe(400);
     // Ларёк поставлен, но ещё строится: этап не засчитан, Гараж по-прежнему закрыт
-    expect((await build(p, 'kiosk', START_CELLS[0])).status).toBe(200);
+    expect((await build(p, 'kiosk', tutorialCells[0])).status).toBe(200);
     expect(await stage(p)).toBe(1);
     expect((await claim(p, 't_build')).status).toBe(400);
-    expect((await build(p, 'garage', START_CELLS[1])).body.error).toBe('tutorial_locked');
+    expect((await build(p, 'garage', tutorialCells[1])).body.error).toBe('tutorial_locked');
     // клиенту не верим: лишнее поле «отметить этап» отвергается
     const cheat = await call(app, 'POST', '/buildings/build', p.token, {
-      cell: START_CELLS[2],
+      cell: tutorialCells[2],
       type: 'kiosk',
       operationId: op(),
       tutorialStage: 5,
@@ -129,7 +130,7 @@ describe.skipIf(!HAS_DB)('обучение: последовательное с�
   it('3. после постройки Ларька открывается этап Гаража, награда выдана ровно один раз', async () => {
     const p = await newbie();
     const before = await wallet(p);
-    await build(p, 'kiosk', START_CELLS[0]);
+    await build(p, 'kiosk', tutorialCells[0]);
     await finishBuilds(p.id);
     expect((await state(p)).tutorial).toEqual({ stage: 2, total: 5, done: false });
     const q = QUEST_BY_ID.t_build;
@@ -141,20 +142,20 @@ describe.skipIf(!HAS_DB)('обучение: последовательное с�
     const after = await wallet(p);
     expect(after.rubles).toBe(before.rubles - 100 + (q.reward.rubles ?? 0)); // цена Ларька 100 ₽
     // Гараж теперь можно строить, Штаб — ещё нет
-    expect((await build(p, 'hq', START_CELLS[3])).body.error).toBe('tutorial_locked');
-    expect((await build(p, 'garage', START_CELLS[1])).status).toBe(200);
+    expect((await build(p, 'hq', tutorialCells[3])).body.error).toBe('tutorial_locked');
+    expect((await build(p, 'garage', tutorialCells[1])).status).toBe(200);
   });
 
   it('4. после постройки Гаража открывается сбор материалов; сбор с чужого здания этап не засчитывает', async () => {
     const p = await newbie();
-    await build(p, 'kiosk', START_CELLS[0]);
+    await build(p, 'kiosk', tutorialCells[0]);
     await finishBuilds(p.id);
-    await build(p, 'garage', START_CELLS[1]);
+    await build(p, 'garage', tutorialCells[1]);
     expect(await stage(p)).toBe(2); // Гараж ещё строится
     await finishBuilds(p.id);
     expect((await state(p)).tutorial.stage).toBe(3);
     // Штаб ещё закрыт
-    expect((await build(p, 'hq', START_CELLS[3])).body.error).toBe('tutorial_locked');
+    expect((await build(p, 'hq', tutorialCells[3])).body.error).toBe('tutorial_locked');
     const garage = await idOf(p, 'garage');
     // нечего собирать — этап не двигается
     expect((await collect(p, garage)).body.error).toBe('nothing_to_collect');
@@ -173,9 +174,9 @@ describe.skipIf(!HAS_DB)('обучение: последовательное с�
 
   it('4б. «Собрать всё» тоже засчитывает материалы Гаража', async () => {
     const p = await newbie();
-    await build(p, 'kiosk', START_CELLS[0]);
+    await build(p, 'kiosk', tutorialCells[0]);
     await finishBuilds(p.id);
-    await build(p, 'garage', START_CELLS[1]);
+    await build(p, 'garage', tutorialCells[1]);
     await finishBuilds(p.id);
     await state(p); // стройка достраивается при загрузке состояния
     await ago(await idOf(p, 'garage'), 2);
@@ -186,21 +187,21 @@ describe.skipIf(!HAS_DB)('обучение: последовательное с�
 
   it('5. после сбора материалов открывается Штаб, после Штаба — Лавочка', async () => {
     const p = await newbie();
-    await build(p, 'kiosk', START_CELLS[0]);
+    await build(p, 'kiosk', tutorialCells[0]);
     await finishBuilds(p.id);
-    await build(p, 'garage', START_CELLS[1]);
+    await build(p, 'garage', tutorialCells[1]);
     await finishBuilds(p.id);
     await state(p); // стройка достраивается при загрузке состояния
     await ago(await idOf(p, 'garage'), 2);
     await collect(p, await idOf(p, 'garage'));
     expect(await stage(p)).toBe(4);
-    expect((await build(p, 'bench', START_CELLS[3])).body.error).toBe('tutorial_locked'); // Лавочка раньше Штаба нельзя
-    expect((await build(p, 'hq', START_CELLS[2])).status).toBe(200);
+    expect((await build(p, 'bench', tutorialCells[3])).body.error).toBe('tutorial_locked'); // Лавочка раньше Штаба нельзя
+    expect((await build(p, 'hq', tutorialCells[2])).status).toBe(200);
     expect(await stage(p)).toBe(4); // Штаб ещё строится
     await finishBuilds(p.id);
     expect((await state(p)).tutorial.stage).toBe(5);
     // 6. Лавочка
-    expect((await build(p, 'bench', START_CELLS[3])).status).toBe(200);
+    expect((await build(p, 'bench', tutorialCells[3])).status).toBe(200);
     expect(await stage(p)).toBe(5);
     await finishBuilds(p.id);
     expect((await state(p)).tutorial).toEqual({ stage: 6, total: 5, done: true });
@@ -221,7 +222,7 @@ describe.skipIf(!HAS_DB)('обучение: последовательное с�
 
   it('8. прогресс сохраняется после перезапуска и входа с другого устройства', async () => {
     const p = await newbie();
-    await build(p, 'kiosk', START_CELLS[0]);
+    await build(p, 'kiosk', tutorialCells[0]);
     await finishBuilds(p.id);
     expect(await stage(p)).toBe(2);
     expect((await sql(`SELECT tutorial_stage FROM player_profiles WHERE user_id=$1`, [p.id]))[0].tutorial_stage).toBe(2);
@@ -260,8 +261,8 @@ describe.skipIf(!HAS_DB)('обучение: последовательное с�
 
   it('10. два здания не могут занять одну клетку; закрытая клетка недоступна и в обучении', async () => {
     const p = await newbie();
-    expect((await build(p, 'kiosk', START_CELLS[0])).status).toBe(200);
-    const dup = await build(p, 'kiosk', START_CELLS[0]);
+    expect((await build(p, 'kiosk', tutorialCells[0])).status).toBe(200);
+    const dup = await build(p, 'kiosk', tutorialCells[0]);
     expect(dup.status).toBe(400);
     expect(dup.body.error).toBe('cell_taken');
     expect((await sql(`SELECT count(*)::int n FROM buildings`))[0].n).toBe(1);
@@ -283,7 +284,7 @@ describe.skipIf(!HAS_DB)('обучение: последовательное с�
       const legacy = await onboarded(app, n++, undefined, { tutorial: true });
       await grant(app, admin.token, legacy.id, 'rubles', 5000);
       await grant(app, admin.token, legacy.id, 'materials', 5000);
-      await build(legacy, 'kiosk', START_CELLS[0]);
+      await build(legacy, 'kiosk', tutorialCells[0]);
       await finishBuilds(legacy.id);
       const fresh = await onboarded(app, n++, undefined, { tutorial: true }); // район без зданий
       const noDistrict = await login(app, n++);
@@ -305,8 +306,8 @@ describe.skipIf(!HAS_DB)('обучение: последовательное с�
       expect(await wallet(legacy)).toEqual(w);
       expect((await sql(`SELECT count(*)::int n FROM ledger WHERE user_id=$1`, [legacy.id]))[0].n).toBe(ledgerBefore);
       // и могут строить любое доступное здание сразу
-      expect((await build(legacy, 'garage', START_CELLS[1])).status).toBe(200);
-      expect((await build(legacy, 'hq', START_CELLS[2])).status).toBe(200);
+      expect((await build(legacy, 'garage', tutorialCells[1])).status).toBe(200);
+      expect((await build(legacy, 'hq', tutorialCells[2])).status).toBe(200);
 
       // новичок после обновления проходит обучение с первого этапа
       expect((await state(fresh)).tutorial.stage).toBe(1);
@@ -314,7 +315,7 @@ describe.skipIf(!HAS_DB)('обучение: последовательное с�
 
     it('повторный запуск миграции не трогает уже выставленные этапы', async () => {
       const p = await newbie();
-      await build(p, 'kiosk', START_CELLS[0]);
+      await build(p, 'kiosk', tutorialCells[0]);
       await finishBuilds(p.id);
       expect(await stage(p)).toBe(2);
       await migrate();
@@ -326,7 +327,7 @@ describe.skipIf(!HAS_DB)('обучение: последовательное с�
       const legacy = await onboarded(app, n++, undefined, { tutorial: true });
       await grant(app, admin.token, legacy.id, 'rubles', 5000);
       await grant(app, admin.token, legacy.id, 'materials', 5000);
-      await build(legacy, 'kiosk', START_CELLS[0]);
+      await build(legacy, 'kiosk', tutorialCells[0]);
       await finishBuilds(legacy.id);
       // старая версия: награда за «первое здание» уже получена (под другим operationId), строка прогресса есть
       await sql(
