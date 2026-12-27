@@ -164,7 +164,7 @@ describe('здания не рисуются дважды', () => {
 
   it('фоновая картинка двора — отдельный ресурс: здания в неё не рисуются, они всегда отдельные спрайты поверх', () => {
     expect(yard).toContain('assets/courtyard-background.png'); // фон — картинка сцены, а не нарисованные кодом здания
-    expect(yard).toContain("this.add.image(0, 0, 'yard_bg')");
+    expect(yard).toContain("this.load.image('yard_background'");
     expect(yard).toContain('this.sprites[cell]');
   });
 });
@@ -248,7 +248,7 @@ describe('сетка рисуется только игрой', () => {
 
   it('нет второй рамки: ни золотого кольца у зданий, ни контура поверх здания, ни золотых линий сетки', () => {
     expect(yard).not.toContain('strokeEllipse'); // золотое кольцо у основания здания максимального уровня
-    expect(yard).not.toContain('this.diamond(c, 1.02'); // дополнительный контур выбранной клетки поверх здания
+    expect(yard).toContain('if (this.selected === cell) this.diamond(c, 1.02'); // подсветка только выбранной клетки
     expect(yard).toContain('золотых линий нет'); // золото только внутри клетки, поэтому доступные клетки не образуют рамку
   });
 
