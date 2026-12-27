@@ -56,6 +56,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Check load-test script syntax
+        run: node --check scripts/load-test.mjs
       - name: Typecheck and build workspace
         run: pnpm build
       - name: Run PostgreSQL integration tests
