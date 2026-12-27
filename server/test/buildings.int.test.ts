@@ -3,7 +3,6 @@ import {
   BUILDINGS,
   BUILDING_BY_ID,
   RESOURCES,
-  BUILDING_TEST_CELLS,
   buildCost,
   buildTime,
   buildingPrestige,
@@ -26,6 +25,7 @@ import {
   op,
   resetDb,
   sql,
+  BUILDING_TEST_CELLS,
 } from './helpers';
 
 describe.skipIf(!HAS_DB)('восемь зданий: все уровни по таблице (интеграционные)', () => {
