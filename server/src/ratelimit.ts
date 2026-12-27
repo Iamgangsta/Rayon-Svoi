@@ -4,6 +4,7 @@ import { Redis } from 'ioredis';
 const mem = new Map<string, number[]>();
 let redis: Redis | null = null;
 let subscriber: Redis | null = null;
+let redisRequired = false;
 const CHANNEL = 'rayon:chat:v1';
 const LEASE_TTL_MS = 90_000;
 
@@ -12,6 +13,7 @@ export function redisReady(): boolean {
 }
 
 export async function initRedis(url: string, required = false) {
+  redisRequired = required;
   if (!url) {
     if (required) throw new Error('REDIS_URL обязателен для production: Redis координирует лимиты, WebSocket и чат');
     return;
@@ -61,7 +63,7 @@ export async function allow(key: string, windowSec: number, max: number): Promis
       return n <= max;
     } catch {
       // Fail closed in production; local fallback is only for a single development process.
-      if (process.env.NODE_ENV === 'production') return false;
+      if (redisRequired) return false;
     }
   } else if (process.env.NODE_ENV === 'production') {
     return false;
@@ -86,7 +88,9 @@ export async function consumeWebSocketTicket(jti: string, exp: number): Promise<
       return false;
     }
   }
-  if (process.env.NODE_ENV === 'production') return false;
+  if (redisRequired) return false;
+  const now = Date.now();
+  for (const [k, values] of mem) if (k.startsWith('ticket:') && values[0] <= now) mem.delete(k);
   const key = `ticket:${jti}`;
   if (mem.has(key)) return false;
   mem.set(key, [Date.now() + TICKET_TTL_SEC * 1000]);
@@ -107,7 +111,7 @@ redis.call('PEXPIRE', KEYS[2], tonumber(ARGV[2]) * 2)
 return 1
 `;
 export async function acquireSocketLease(uid: number, socketId = randomUUID()): Promise<'ok' | 'total' | 'user' | 'unavailable'> {
-  if (!redisReady() || !redis) return process.env.NODE_ENV === 'production' ? 'unavailable' : 'ok';
+  if (!redisReady() || !redis) return redisRequired ? 'unavailable' : 'ok';
   try {
     const n = Number(await redis.eval(ACQUIRE_SOCKET_LUA, 2, 'ws:connections:all', `ws:connections:user:${uid}`, Date.now(), LEASE_TTL_MS, 2000, 3, socketId));
     return n === 1 ? 'ok' : n === -1 ? 'total' : 'user';
