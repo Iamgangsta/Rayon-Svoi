@@ -1474,10 +1474,13 @@ html, body {
 }
 
 
-/* Mobile yard fallback: a solid color only. The courtyard image must never be
-   duplicated behind the transparent Phaser canvas, where it would drift out of sync. */
+/* Mobile yard fallback: layered ambient backdrop behind the Phaser world.
+   This fills portrait letterbox space without duplicating or distorting the courtyard
+   texture, and remains stationary while the camera moves the actual game world. */
 #yard {
-  background: #18202a !important;
+  background:
+    radial-gradient(ellipse at 50% 48%, #344253 0%, #222e3d 34%, #18212d 68%, #101720 100%),
+    linear-gradient(135deg, #1a2431 0%, #263445 48%, #151e29 100%) !important;
 }
 
 
