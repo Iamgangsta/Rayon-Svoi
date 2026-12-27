@@ -6,7 +6,7 @@ import { BUILDINGS } from '@rayon/shared';
 
 /** Задача №9: графика восьми зданий — отдельные PNG с прозрачным фоном, общий масштаб и точка привязки */
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const dir = `${root}client/public/assets/buildings/`;
+const dir = `${root}client/public/art/assets/buildings/`;
 const manifest = JSON.parse(readFileSync(`${dir}manifest.json`, 'utf8')) as {
   tile: { width: number; height: number };
   canvas: { width: number; height: number };
@@ -172,7 +172,7 @@ describe('здания не рисуются дважды', () => {
 
 /** Задача №10: на фоне двора нет строительных участков — единственная сетка рисуется игрой */
 describe('фон двора без нарисованных участков', () => {
-  const bg = decodePng(readFileSync(`${root}client/public/assets/courtyard-background.png`));
+  const bg = decodePng(readFileSync(`${root}client/public/art/assets/courtyard-background.png`));
   const original = decodePng(readFileSync(`${root}tools/background/source/courtyard-background.original.png`));
   const plots = JSON.parse(readFileSync(`${root}tools/background/plots.json`, 'utf8')) as Record<string, [number, number][]>;
 
