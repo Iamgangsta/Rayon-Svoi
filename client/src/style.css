@@ -1845,9 +1845,9 @@ html, body {
    central building area on both portrait and landscape phone layouts. */
 @media screen and (max-width: 600px) {
   .hud-quests.tutorial {
-    top: auto !important;
+    top: 96px !important;
     left: 6px !important;
-    bottom: 46px !important;
+    bottom: auto !important;
     width: min(46vw, 190px) !important;
     max-height: 92px !important;
     overflow: hidden !important;
