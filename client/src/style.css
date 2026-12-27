@@ -1865,7 +1865,7 @@ html, body {
 @media screen and (orientation: landscape) and (max-height: 520px) {
   .hud-quests.tutorial {
     top: 5px !important;
-    left: 245px !important;
+    left: calc(50% - 115px) !important;
     bottom: auto !important;
     width: min(230px, 29vw) !important;
     max-height: 76px !important;
