@@ -228,7 +228,7 @@ describe.skipIf(!HAS_DB)('восемь зданий: все уровни по т
       if (def.requiresBuildings.length) {
         await bump(p.id);
         const r = await call(app, 'POST', '/buildings/build', p.token, {
-          cell: BUILDING_TEST_CELLS[15],
+          cell: BUILDING_TEST_CELLS[8],
           type: def.id,
           operationId: op(),
         });
@@ -241,7 +241,7 @@ describe.skipIf(!HAS_DB)('восемь зданий: все уровни по т
       if (need > 1) {
         await unboost(p.id);
         const r = await call(app, 'POST', '/buildings/build', p.token, {
-          cell: BUILDING_TEST_CELLS[15],
+          cell: BUILDING_TEST_CELLS[8],
           type: def.id,
           operationId: op(),
         });
