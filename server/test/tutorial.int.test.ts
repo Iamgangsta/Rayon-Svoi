@@ -30,7 +30,7 @@ describe.skipIf(!HAS_DB)('обучение: последовательное с�
     admin = await login(app, 1, 'Админ');
   });
 
-  const tutorialCells = [18, 20, 34, 36]; // четыре непересекающиеся площадки 2×2 внутри стартовой зоны
+  const tutorialCells = [9, 11, 13, 25, 27, 29, 41, 43, 45]; // девять непересекающихся площадок 2×2 во внутренней зоне 6×6
   const newbie = async () => {
     const p = await onboarded(app, n++, undefined, { tutorial: true });
     await grant(app, admin.token, p.id, 'rubles', 5000);
@@ -211,12 +211,12 @@ describe.skipIf(!HAS_DB)('обучение: последовательное с�
     const p = await newbie();
     await finishTutorial(p);
     // Качалка: нужен район 2 — это обычное требование, а не обучение
-    const gym = await build(p, 'gym', START_CELLS[4]);
+    const gym = await build(p, 'gym', tutorialCells[4]);
     expect(gym.body.error).not.toBe('tutorial_locked');
     // можно строить любые доступные здания в любом порядке
-    expect((await build(p, 'kiosk', START_CELLS[5])).status).toBe(200);
-    expect((await build(p, 'garage', START_CELLS[6])).status).toBe(200);
-    expect((await build(p, 'bench', START_CELLS[7])).status).toBe(200);
+    expect((await build(p, 'kiosk', tutorialCells[5])).status).toBe(200);
+    expect((await build(p, 'garage', tutorialCells[6])).status).toBe(200);
+    expect((await build(p, 'bench', tutorialCells[7])).status).toBe(200);
     expect(await stage(p)).toBe(TUTORIAL_DONE);
   });
 
@@ -266,12 +266,12 @@ describe.skipIf(!HAS_DB)('обучение: последовательное с�
     expect(dup.status).toBe(400);
     expect(dup.body.error).toBe('cell_taken');
     expect((await sql(`SELECT count(*)::int n FROM buildings`))[0].n).toBe(1);
-    expect((await build(p, 'kiosk', cellRC(1, 3))).body.error).toBe('cell_locked'); // строительная, но закрыта
+    expect((await build(p, 'kiosk', cellRC(0, 3))).body.error).toBe('cell_excluded'); // внешний край поля исключён
     expect((await build(p, 'kiosk', 0)).body.error).toBe('cell_excluded'); // на объекте двора
-    // свободные клетки в HUD считаются по открытым и незанятым: 16 открыто, 1 занята
+    // свободные клетки в HUD считаются по открытым и незанятым: 36 открыто, 1 занята
     const st = await state(p);
-    const open = START_CELLS.length + st.district.purchasedCells.length;
-    expect(open - st.district.buildings.length).toBe(15);
+    const open = BUILDABLE_CELLS.length;
+    expect(open - st.district.buildings.length).toBe(35);
   });
 
   describe('11. старые аккаунты', () => {
