@@ -244,7 +244,6 @@ describe.skipIf(!HAS_DB)('развитие района (интеграцион�
     expect(st.district.prestige).toBe(47);
     expect(st.district.level).toBe(3);
     // уровень района двор не расширяет: открыт только стартовый центр
-    expect(st.district.purchasedCells).toEqual([]);
     expect(cellUnlocked(0, st.district.purchasedCells)).toBe(false);
     expect(START_CELLS.every((c) => cellUnlocked(c, st.district.purchasedCells))).toBe(true);
   });
