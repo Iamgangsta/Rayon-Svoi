@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { QUEST_BY_ID, TUTORIAL_DONE, TUTORIAL_STAGES, TUTORIAL_TOTAL } from '@rayon/shared';
+import { BUILDABLE_CELLS, QUEST_BY_ID, TUTORIAL_DONE, TUTORIAL_STAGES, TUTORIAL_TOTAL } from '@rayon/shared';
 import {
   HAS_DB,
   call,
