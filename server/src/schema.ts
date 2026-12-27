@@ -129,6 +129,29 @@ CREATE TABLE IF NOT EXISTS events (
 -- once_key заполняется только для одноразовых событий; обычная аналитика
 -- по-прежнему может содержать много событий с одинаковым name.
 ALTER TABLE events ADD COLUMN IF NOT EXISTS once_key TEXT;
+-- Сохраняем идемпотентность и для одноразовых событий, записанных до этой миграции.
+-- Если в старых данных уже есть дубликаты, закрепляем один экземпляр, остальные
+-- остаются обычной исторической аналитикой и не мешают созданию уникального индекса.
+WITH ranked_once_events AS (
+  SELECT id, user_id, name,
+         row_number() OVER (PARTITION BY user_id, name ORDER BY id) AS rn
+  FROM events
+  WHERE name = ANY(ARRAY[
+    'signup',
+    'onboarding_district_created',
+    'first_build',
+    'first_collect',
+    'first_quest_claimed',
+    'tutorial_completed',
+    'onboarding_gang_created'
+  ]::text[])
+    AND once_key IS NULL
+)
+UPDATE events e
+SET once_key = e.name
+FROM ranked_once_events r
+WHERE e.id = r.id AND r.rn = 1;
+
 CREATE UNIQUE INDEX IF NOT EXISTS events_once_user_name_idx
   ON events(user_id, once_key) WHERE once_key IS NOT NULL;
 CREATE INDEX IF NOT EXISTS events_name_idx ON events(name, created_at);
