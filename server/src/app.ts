@@ -6,7 +6,7 @@ import { ZodError } from 'zod';
 import { pool } from './db';
 import { env } from './env';
 import { GameError } from './errors';
-import { allow } from './ratelimit';
+import { allow, redisReady } from './ratelimit';
 import { registerRoutes } from './routes';
 import { registerAdmin } from './admin';
 import { registerRivals } from './rivals';
