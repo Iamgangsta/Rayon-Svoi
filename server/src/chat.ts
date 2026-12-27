@@ -27,8 +27,15 @@ const HEARTBEAT_MS = 30_000;
 const byUser = new Map<number, Set<WebSocket>>();
 const all = new Set<WebSocket>();
 
-export function closeUserSockets(uid: number, code = 4003, reason = 'banned') {
+function closeLocalUserSockets(uid: number, code = 4003, reason = 'banned') {
   for (const s of byUser.get(uid) ?? []) s.close(code, reason);
+}
+
+export function closeUserSockets(uid: number, code = 4003, reason = 'banned') {
+  closeLocalUserSockets(uid, code, reason);
+  if (redisReady()) {
+    void publishChat(JSON.stringify({ type: 'control:close_user', uid, code, reason })).catch(() => {});
+  }
 }
 
 function rowToDto(r: any): ChatMessageDTO {
@@ -62,10 +69,24 @@ export function registerChat(app: FastifyInstance, authenticate: Auth) {
 
   // Every server subscribes to the same channel; Redis delivers each message once per instance.
   const unsubscribe = onChatMessage((payload) => {
+    try {
+      const event = JSON.parse(payload);
+      if (event.type === 'control:close_user' && Number.isInteger(event.uid)) {
+        closeLocalUserSockets(event.uid, event.code ?? 4003, event.reason ?? 'banned');
+        return;
+      }
+    } catch {
+      // Chat payloads are expected to be JSON; ignore malformed Redis events.
+      return;
+    }
     for (const s of all) if (s.readyState === 1) s.send(payload);
   });
 
   const hb = setInterval(() => {
+    if (env.MODE === 'strict' && !redisReady()) {
+      for (const s of all) s.terminate();
+      return;
+    }
     for (const s of all) {
       const sock = s as WebSocket & { alive?: boolean; leaseId?: string };
       if (sock.alive === false) {
