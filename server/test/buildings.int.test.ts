@@ -100,7 +100,7 @@ describe.skipIf(!HAS_DB)('восемь зданий: все уровни по т
       // --- постройка (ур. 1)
       let before = await wallet(p.id);
       const opId = op();
-      const cell = START_CELLS[cells.next++];
+      const cell = BUILDING_TEST_CELLS[cells.next++];
       const b1 = await call(app, 'POST', '/buildings/build', p.token, {
         cell,
         type: def.id,
@@ -209,7 +209,7 @@ describe.skipIf(!HAS_DB)('восемь зданий: все уровни по т
       await bump(p.id);
       await sql(`UPDATE wallets SET rubles=0, materials=0 WHERE user_id=$1`, [p.id]);
       const r = await call(app, 'POST', '/buildings/build', p.token, {
-        cell: START_CELLS[cells.next],
+        cell: BUILDING_TEST_CELLS[cells.next],
         type: def.id,
         operationId: op(),
       });
@@ -228,7 +228,7 @@ describe.skipIf(!HAS_DB)('восемь зданий: все уровни по т
       if (def.requiresBuildings.length) {
         await bump(p.id);
         const r = await call(app, 'POST', '/buildings/build', p.token, {
-          cell: START_CELLS[15],
+          cell: BUILDING_TEST_CELLS[15],
           type: def.id,
           operationId: op(),
         });
@@ -241,7 +241,7 @@ describe.skipIf(!HAS_DB)('восемь зданий: все уровни по т
       if (need > 1) {
         await unboost(p.id);
         const r = await call(app, 'POST', '/buildings/build', p.token, {
-          cell: START_CELLS[15],
+          cell: BUILDING_TEST_CELLS[15],
           type: def.id,
           operationId: op(),
         });
@@ -253,7 +253,7 @@ describe.skipIf(!HAS_DB)('восемь зданий: все уровни по т
       const max = def.maxCount ?? 4;
       for (let i = 0; i < max; i++) {
         const r = await call(app, 'POST', '/buildings/build', p.token, {
-          cell: START_CELLS[cells.next++],
+          cell: BUILDING_TEST_CELLS[cells.next++],
           type: def.id,
           operationId: op(),
         });
@@ -262,7 +262,7 @@ describe.skipIf(!HAS_DB)('восемь зданий: все уровни по т
       }
       if (def.maxCount) {
         const r = await call(app, 'POST', '/buildings/build', p.token, {
-          cell: START_CELLS[cells.next++],
+          cell: BUILDING_TEST_CELLS[cells.next++],
           type: def.id,
           operationId: op(),
         });
