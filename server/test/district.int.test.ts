@@ -379,7 +379,7 @@ describe.skipIf(!HAS_DB)('развитие района (интеграцион�
     expect(rec.body.prestigeIssues).toEqual([expect.objectContaining({ stored: 9999, actual: 3 })]);
 
     const locked = await build(p, 'garage', cellAt(0, 3));
-    expect(locked.body.error).toBe('cell_locked');
+    expect(locked.body.error).toBe('cell_excluded');
     const up = await call(
       app,
       'POST',
