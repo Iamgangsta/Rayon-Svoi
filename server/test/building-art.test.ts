@@ -243,7 +243,7 @@ describe('сетка рисуется только игрой', () => {
   it('сетка рисуется одним проходом: плитка и подсветка у каждой клетки, замки на обоих видах закрытых', () => {
     expect(yard).toContain('private drawGrid(');
     expect(yard).toContain('this.drawGrid();');
-    expect((yard.match(/this\.drawPadlock\(/g) ?? []).length).toBeGreaterThanOrEqual(2);
+    expect(yard).not.toContain('this.drawPadlock('); // все строительные клетки открыты сразу
   });
 
   it('нет второй рамки: ни золотого кольца у зданий, ни контура поверх здания, ни золотых линий сетки', () => {
