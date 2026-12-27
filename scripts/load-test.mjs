@@ -3,7 +3,8 @@
 import { randomUUID } from 'node:crypto';
 
 const API = process.env.API_URL || 'http://127.0.0.1:3000';
-const N = Number(process.env.PLAYERS || 200);
+const N = Number(process.env.PLAYERS || 20);
+const CONFIRMED_DB = process.env.LOAD_TEST_CONFIRM_DATABASE;
 const TIMEOUT_MS = 15_000;
 const lat = [];
 const errs = {};
@@ -25,6 +26,9 @@ if (!['localhost', '127.0.0.1', '::1'].includes(target.hostname)) {
 }
 if (target.username || target.password || target.search || target.hash) {
   throw new Error('API_URL не должен содержать логин, пароль, query-параметры или hash');
+}
+if (CONFIRMED_DB !== 'rayon_load') {
+  throw new Error('Для защиты данных явно подтвердите отдельную локальную БД: LOAD_TEST_CONFIRM_DATABASE=rayon_load');
 }
 if (!Number.isInteger(N) || N < 1 || N > 200) {
   throw new Error('Для первого этапа PLAYERS должен быть целым числом от 1 до 200');
