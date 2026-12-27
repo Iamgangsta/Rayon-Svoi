@@ -49,6 +49,7 @@ let state: StateDTO;
 let skew = 0; // serverTime - Date.now()
 const now = () => Date.now() + skew;
 const root = document.getElementById('app')!;
+const conceptQaMode = new URLSearchParams(location.search).has('qa');
 
 // ---------- утилиты ----------
 function toast(msg: string, kind: 'bad' | 'ok' = 'bad') {
@@ -457,10 +458,16 @@ function renderShell() {
       toast(`${label}: этот раздел ещё не подключён к текущей версии игры.`);
       return;
     }
+    if (action === 'chat') {
+      eventsSub = 'chat';
+      switchTab('events');
+      return;
+    }
     switchTab(action);
   });
   main.append(conceptScreen);
-  root.classList.add('concept-main-enabled', 'concept-screen-active');
+  root.classList.add('concept-main-enabled');
+  if (!conceptQaMode) root.classList.add('concept-screen-active');
   navEl = h('div', { class: 'nav' });
   root.append(topbar, main, navEl);
   yard = createYard(yardEl, { getView: currentView, now, onCell: (cell) => { selectedCell = cell; renderSheet(); } });
@@ -626,7 +633,7 @@ function switchTab(t: Tab) {
   tab = t;
   renderNav();
   const isYard = t === 'yard';
-  root.classList.toggle('concept-screen-active', isYard);
+  root.classList.toggle('concept-screen-active', isYard && !conceptQaMode);
   // HUD двора не должен перекрывать самостоятельные экраны меню.
   root.querySelector('.main')?.classList.toggle('is-yard', isYard);
   // не display:none — иначе Phaser теряет размер холста (0x0) и двор пропадает после смены вкладки
