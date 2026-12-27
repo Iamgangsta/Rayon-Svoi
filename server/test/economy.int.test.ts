@@ -5,6 +5,7 @@ import {
   buildNow,
   call,
   cellAt,
+  BUILDING_TEST_CELLS,
   closeApp,
   finishBuilds,
   getApp,
@@ -99,10 +100,9 @@ describe.skipIf(!HAS_DB)('экономика (интеграционные)', ()
     ).toBe(before / 2);
   });
 
-  it('гонка: 20 параллельных построек на ограниченный бюджет — баланс не уходит в минус', async () => {
+  it('гонка: параллельные постройки на ограниченный бюджет — баланс не уходит в минус', async () => {
     const p = await onboarded(app, 14);
-    const cells = [] as number[];
-    for (let r = 1; r <= 4; r++) for (let c = 1; c <= 4; c++) cells.push(cellAt(r, c));
+    const cells = [...BUILDING_TEST_CELLS];
     const rs = await Promise.all(
       cells.slice(0, 20).map((cell) =>
         call(app, 'POST', '/buildings/build', p.token, {
