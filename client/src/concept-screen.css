@@ -1,0 +1,85 @@
+/* Main screen: the approved 1536×864 concept is the sole visual background.
+   The image is contained, never cropped or stretched. Transparent hotspots sit above it. */
+.concept-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #090b10;
+}
+.concept-screen__frame {
+  position: relative;
+  width: min(100vw, 177.7778dvh);
+  height: min(100dvh, 56.25vw);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+.concept-screen__art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.concept-screen__controls {
+  position: absolute;
+  inset: 0;
+}
+.concept-screen__hotspot {
+  position: absolute;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.concept-screen__hotspot:focus-visible {
+  outline: 2px solid #ffd15a;
+  background: #ffc43b20;
+}
+.concept-screen__hotspot:active {
+  background: #ffc43b2a;
+}
+.concept-screen--asset-missing .concept-screen__frame::after {
+  content: 'Не найден оригинальный файл концепта: client/public/art/concept-main-screen.webp';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: #fff;
+  text-align: center;
+  font: 700 16px/1.5 system-ui, sans-serif;
+  background: #111722;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .concept-screen__hotspot:active { transition: background .12s ease; }
+}
+
+/* The concept artwork already contains the full HUD and footer. Hide the old
+   separately-rendered chrome while this screen is active to avoid duplicates. */
+#app.concept-main-enabled.concept-screen-active > .topbar,
+#app.concept-main-enabled.concept-screen-active > .nav {
+  display: none !important;
+}
+#app.concept-main-enabled > .main {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+#app.concept-main-enabled .concept-screen {
+  position: absolute;
+  inset: 0;
+}
+
+#app.concept-main-enabled:not(.concept-screen-active) .concept-screen { display: none; }

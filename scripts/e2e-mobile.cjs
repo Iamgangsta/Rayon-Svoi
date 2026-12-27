@@ -83,7 +83,7 @@ async function seedRival() {
         `нет горизонтальной прокрутки: ${label}`,
       );
 
-    await page.goto(APP + '/?dev=1');
+    await page.goto(APP + '/?dev=1&qa=1');
     await page.waitForSelector('.welcome-start', { timeout: 15000 });
     await page.click('.welcome-start');
     await page.waitForSelector('input', { timeout: 15000 });

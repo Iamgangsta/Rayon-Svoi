@@ -40,6 +40,7 @@ import {
 import { ApiFail, api, chatSocketUrl, setToken, uid } from './api';
 import { clear, h } from './dom';
 import { createYard, fmtTime, type YardApi, type YardView } from './yard';
+import { createConceptScreen, type ConceptAction } from './concept-screen';
 
 const RES_ICON: Record<ResourceId, string> = { rubles: '💰', materials: '🧱', authority: '⭐' };
 type Tab = 'yard' | 'gang' | 'events' | 'market' | 'profile';
@@ -48,6 +49,7 @@ let state: StateDTO;
 let skew = 0; // serverTime - Date.now()
 const now = () => Date.now() + skew;
 const root = document.getElementById('app')!;
+const conceptQaMode = new URLSearchParams(location.search).has('qa');
 
 // ---------- утилиты ----------
 function toast(msg: string, kind: 'bad' | 'ok' = 'bad') {
@@ -451,6 +453,21 @@ function renderShell() {
   const freePanel = h('section', { class: 'hud-free', id: 'hud-free' });
   const gangPanel = h('button', { class: 'hud-gang-cta', onclick: () => state.gang ? switchTab('gang') : renderGangCreator() });
   const main = h('div', { class: 'main' }, yardEl, yardTitle, collectAllBtn, playerPanel, questPanel, prestigePanel, freePanel, gangPanel, viewEl);
+  const conceptScreen = createConceptScreen((action: ConceptAction, label: string) => {
+    if (action === 'unavailable') {
+      toast(`${label}: этот раздел ещё не подключён к текущей версии игры.`);
+      return;
+    }
+    if (action === 'chat') {
+      eventsSub = 'chat';
+      switchTab('events');
+      return;
+    }
+    switchTab(action);
+  });
+  main.append(conceptScreen);
+  root.classList.add('concept-main-enabled');
+  if (!conceptQaMode) root.classList.add('concept-screen-active');
   navEl = h('div', { class: 'nav' });
   root.append(topbar, main, navEl);
   yard = createYard(yardEl, { getView: currentView, now, onCell: (cell) => { selectedCell = cell; renderSheet(); } });
@@ -616,6 +633,7 @@ function switchTab(t: Tab) {
   tab = t;
   renderNav();
   const isYard = t === 'yard';
+  root.classList.toggle('concept-screen-active', isYard && !conceptQaMode);
   // HUD двора не должен перекрывать самостоятельные экраны меню.
   root.querySelector('.main')?.classList.toggle('is-yard', isYard);
   // не display:none — иначе Phaser теряет размер холста (0x0) и двор пропадает после смены вкладки
