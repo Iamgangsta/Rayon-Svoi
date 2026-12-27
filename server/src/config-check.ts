@@ -3,9 +3,9 @@ import type { Env } from './env';
 /** Достаточно полей, чтобы проверять и настоящий env, и тестовые объекты */
 export type CheckedEnv = Pick<
   Env,
-  'MODE' | 'DEV_AUTH' | 'JWT_SECRET' | 'BOT_TOKEN' | 'CORS_ORIGIN' | 'DATABASE_URL' | 'REDIS_URL'
+  'MODE' | 'DEV_AUTH' | 'JWT_SECRET' | 'BOT_TOKEN' | 'CORS_ORIGIN' | 'DATABASE_URL'
 > &
-  Partial<Pick<Env, 'parseIssues'>>;
+  Partial<Pick<Env, 'parseIssues' | 'REDIS_URL'>>;
 
 /** Секреты из примеров, документации и тестов — боевыми быть не могут */
 const KNOWN_SECRETS = [
