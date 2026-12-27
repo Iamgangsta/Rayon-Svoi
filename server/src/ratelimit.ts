@@ -65,7 +65,7 @@ export async function allow(key: string, windowSec: number, max: number): Promis
       // Fail closed in production; local fallback is only for a single development process.
       if (redisRequired) return false;
     }
-  } else if (process.env.NODE_ENV === 'production') {
+  } else if (redisRequired) {
     return false;
   }
   const now = Date.now();
