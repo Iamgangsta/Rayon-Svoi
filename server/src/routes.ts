@@ -12,6 +12,7 @@ import {
   buildCost,
   buildTime,
   canBuyCell,
+  buildingFootprintCells,
   cellPrice,
   isBuildableCell,
   canPlaceBuildingAt,
@@ -231,8 +232,16 @@ export function registerRoutes(app: FastifyInstance, authenticate: Auth) {
       }
       const existing = await c.query(`SELECT cell FROM buildings WHERE district_id=$1`, [d.id]);
       const existingAnchors = existing.rows.map((row) => Number(row.cell));
-      if (!canPlaceBuildingAt(body.cell, owned.cells, existingAnchors)) {
-        throw bad('building_footprint', 'Здание занимает 2×2 клетки. Откройте всю площадку и оставьте минимум одну свободную клетку между зданиями');
+      if (existingAnchors.includes(body.cell)) {
+        throw bad('cell_taken', 'Эта клетка уже занята другим зданием');
+      }
+      // Некорректные старые записи вне строительной зоны не должны блокировать весь двор.
+      const validAnchors = existingAnchors.filter((anchor) => {
+        const footprint = buildingFootprintCells(anchor);
+        return !!footprint && footprint.every(isBuildableCell);
+      });
+      if (!canPlaceBuildingAt(body.cell, owned.cells, validAnchors)) {
+        throw bad('building_footprint', 'Здание занимает 2×2 клетки. Выберите свободную площадку внутри двора');
       }
       await checkRequirements(c, d, body.type, 1);
 
