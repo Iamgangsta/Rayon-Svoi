@@ -793,12 +793,8 @@ input { background:#171b22;border-color:#656d7b; }
 .main {
   isolation: isolate;
   background-color: #242b2d;
-  background-image:
-    linear-gradient(180deg, #10151b38 0%, transparent 24%, transparent 70%, #0b1018a8 100%),
-    radial-gradient(ellipse at 50% 42%, #ffffff08 0%, #00000035 72%, #00000075 100%),
-    url('/art/assets/courtyard-background.png');
-  background-position: center center;
-  background-size: cover;
+  /* Courtyard pixels are rendered by Phaser; CSS must not draw a second copy. */
+  background-image: none;
 }
 .main::before {
   content: '';
@@ -1010,12 +1006,8 @@ input { background:#171b22;border-color:#656d7b; }
 }
 .main {
   background-color:#202a38;
-  background-image:
-    linear-gradient(180deg,#10151b22 0%,transparent 25%,transparent 72%,#080d16a8 100%),
-    radial-gradient(ellipse at 50% 45%,transparent 35%,#00000045 100%),
-    url('/art/assets/courtyard-background.png');
-  background-position:center center;
-  background-size:cover;
+  /* Keep the game world single-rendered by Phaser, including on mobile. */
+  background-image: none;
 }
 @media (orientation:portrait) {
   .topbar { gap:3px;padding:5px 4px; }
@@ -1482,16 +1474,10 @@ html, body {
 }
 
 
-/* Mobile yard edge fill: keep the transparent Phaser canvas backed by the courtyard art,
-   so zooming out never exposes black strips outside the world-image bounds. */
+/* Mobile yard fallback: a solid color only. The courtyard image must never be
+   duplicated behind the transparent Phaser canvas, where it would drift out of sync. */
 #yard {
-  background-color: #18202a !important;
-  background-image:
-    linear-gradient(180deg, #080d16a8 0%, #080d1618 24%, #080d1618 72%, #080d16b8 100%),
-    url('/art/assets/courtyard-background.png') !important;
-  background-position: center center !important;
-  background-size: cover !important;
-  background-repeat: no-repeat !important;
+  background: #18202a !important;
 }
 
 
