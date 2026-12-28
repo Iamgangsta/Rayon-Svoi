@@ -130,3 +130,28 @@
 - Не удалять/переиспользовать существующие Render-сервисы без проверки.
 - Не добавлять Stars, валюты, экономику и игровые механики по догадке.
 - Не записывать секреты в Git.
+
+
+## 10. Backend foundation — 2026-12-28
+
+Реализовано в `feature/game-foundation`:
+- `server/app/main.py`: FastAPI endpoints `/health`, `/ready`, `GET /api/player/bootstrap`, `POST /api/districts`.
+- `server/app/auth/telegram.py`: HMAC-SHA256 проверка raw Telegram initData, duplicate-field rejection, constant-time signature comparison, auth_date window (24 часа по умолчанию, небольшой допуск будущего времени).
+- `server/app/db.py`: доступ к asyncpg pool.
+- `server/schema.sql`: PostgreSQL players/districts, UUID, FK, unique Telegram ID и один район на игрока.
+- `server/requirements.txt`, `server/.env.example`, `server/README.md`.
+- `server/tests/test_telegram_auth.py`: тесты валидной подписи, подмены, истёкшей и будущей даты.
+- `.github/workflows/server-check.yml`: pytest на Python 3.12.
+
+API соответствует контракту клиента: bootstrap возвращает `{district: null | {id, name}}`; создание принимает `{name}` и возвращает `{district: {id, name}}`. Идентификатор игрока берётся только из Telegram initData после проверки подписи. BOT_TOKEN и DATABASE_URL читаются из окружения; реальные секреты не добавлялись в Git.
+
+Ограничения / ещё не выполнено:
+- GitHub Actions backend workflow создан и запущен; результат проверяется отдельно.
+- PostgreSQL ещё не provisioned/подключён, schema.sql не применялась к живой БД.
+- BOT_TOKEN не задан на backend-хостинге; Telegram end-to-end авторизация не проверена.
+- API не развернут, клиент и бот пока не подключены к новому backend.
+- Проверка PostgreSQL persistence и конкурентного создания района требует интеграционного теста с реальной PostgreSQL.
+- `/health` проверяет процесс; `/ready` отдельно проверяет БД.
+- Redis пока не добавлялся: для первого сохранения района он не требуется.
+
+Следующий этап: дождаться CI; затем согласовать/создать отдельную PostgreSQL базу и отдельный backend service, не изменяя существующие Render-сервисы. После настройки секретов применить schema.sql и провести Telegram end-to-end тест.
