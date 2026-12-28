@@ -166,3 +166,30 @@ API соответствует контракту клиента: bootstrap во
 - On startup, backend now applies idempotent `server/schema.sql` automatically once DATABASE_URL is set.
 - CI initially failed because pytest could not import package `app`; added `server/pytest.ini` with `pythonpath = .`. A fresh run for the latest commit has not yet been confirmed.
 - Deployment/DB are not yet end-to-end ready until environment secrets are configured and `/ready` returns ready.
+
+
+## Актуализация состояния — 2026-12-28
+
+Эта запись уточняет более ранние статусы выше; при расхождении ориентироваться на этот блок и свежие результаты GitHub/Render.
+
+### Клиент
+- Клиентская сборка GitHub Actions: Client build run #5, commit `d9d102dcce93edb274381c9f83f2b95bd008fa96`, завершилась `success`.
+- Для отдельного backend origin добавлен `VITE_API_BASE_URL`; типизация Vite env исправлена в `client/src/vite-env.d.ts`.
+- Успешная сборка подтверждает TypeScript/Vite production build, но не работу Mini App в Telegram и не сохранение района в БД.
+- Static Site `rayon-svoi-client-qo50` по-прежнему отслеживает `main`; рабочая ветка ещё не опубликована этим сервисом.
+
+### Backend и Render
+- Отдельный API service `rayon-svoi-api` создан на Render из `feature/game-foundation`; адрес: https://rayon-svoi-api.onrender.com.
+- На последней проверке сервис был `live`; `/health` и `/ready` отвечали успешно после настройки окружения.
+- Отдельная PostgreSQL `rayon-svoi-db` создана; база временная Free и истекает 2027-01-27.
+- Наличие успешного `/ready` подтверждает подключение к БД и проверку `SELECT 1`, но само по себе не подтверждает успешное создание района через API.
+- Полный Telegram сценарий с реальным подписанным initData, созданием района и повторным входом ещё не подтверждён.
+- Нельзя считать CORS и клиентскую production-конфигурацию завершёнными: Static Site пока на `main`, требуется согласованный релиз, точный `CORS_ORIGINS` и `VITE_API_BASE_URL` в окружении сборки.
+- Server checks для актуального head commit отдельным успешным CI запуском пока не подтверждены.
+
+### Git / PR
+- На момент актуализации `feature/game-foundation` — commit `39dd77efa46f71f8e0d9105ab30bc4516691378c`.
+- Сравнение с `main`: ahead 49, behind 0; merge base — `7f5366317c31311f6839a112baae42eedd8643f1`.
+- Открытый PR №19 относится к другой ветке `feature/telegram-bot-start`; его не менять.
+- PR для `feature/game-foundation` подготавливается отдельно как Draft.
+- `main` не изменён; merge и переключение production Static Site не выполнялись.
