@@ -41,8 +41,8 @@ export default function App() {
     const telegram = window.Telegram?.WebApp;
     telegram?.ready?.();
     telegram?.expand?.();
-    telegram?.setHeaderColor?.("#78836a");
-    telegram?.setBackgroundColor?.("#b8c5a5");
+    telegram?.setHeaderColor?.("#9bc9e8");
+    telegram?.setBackgroundColor?.("#a9d2ee");
 
     const image = new Image();
     image.src = SPLASH_IMAGE;
