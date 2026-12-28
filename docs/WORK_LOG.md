@@ -71,3 +71,16 @@
 - Коммиты исправления: `3f34493fc7c1fe2ffde8d433ac98b48e793d925f` и `b4654205b5ab1ff633f31727f7f59d0d0aa0bb68`.
 - Новые коммиты автоматически запускают CI; не считать их проверенными до получения итоговых job conclusions.
 - Ограничение: create/restore через реальный Telegram initData и PostgreSQL не выполнялся; нельзя подменять Telegram подпись или проверять на production-данных.
+
+
+## 2026-12-28 — Техническая ревизия
+- Проверены HEAD, дерево проекта, текущие workflow GitHub Actions, PR #20 и последние deploys трёх Render-сервисов.
+- Client build и Server checks на HEAD `2dc543a842eaf4db81d2de223ca6890a99e18387` завершились success.
+- Подтверждены live deploys: клиент заставки `dccecb8`, API `e9d5d6f`, Telegram bot `c3334e1`.
+- API application logs показывают успешные GET /health (200). /ready и полный create/restore flow в этой проверке не подтверждены.
+- Выявлено важное расхождение: Render API deploy отстаёт от HEAD рабочей ветки. Не выполнять deploy автоматически, пока не проверены service settings/ветка и влияние на текущий сервис.
+- Код клиента не отслеживает возврат из landscape в portrait после начала игры.
+- Полноценная игровая сцена двора пока не реализована.
+- Добавлен отдельный отчёт `docs/TECHNICAL_AUDIT_2026-12-28.md`; актуальный блок добавлен в `PROJECT_STATUS.md`.
+- `main`, PR #19/#20 и настройки Render не изменялись. Секреты не запрашивались и не публиковались.
+- Следующий шаг: read-only проверка Render API configuration + /ready, затем безопасные integration tests create/restore.
