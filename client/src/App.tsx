@@ -148,12 +148,12 @@ export default function App() {
     return <main className={`yard-screen${constructionOpen ? " is-construction" : ""}`}><div className="yard-scene">
       <img className="yard-scene__art" src="/art/yard-background.webp" alt="Игровой двор района" />
       <svg className="yard-build-slots" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <polygon className="yard-build-slot" data-slot-id="plot-01" points="115,500 300,475 365,560 160,600" />
-        <polygon className="yard-build-slot" data-slot-id="plot-02" points="345,500 525,485 580,575 390,610" />
-        <polygon className="yard-build-slot" data-slot-id="plot-03" points="875,500 1055,475 1115,560 920,600" />
-        <polygon className="yard-build-slot" data-slot-id="plot-04" points="1080,430 1235,410 1270,485 1125,520" />
-        <polygon className="yard-build-slot" data-slot-id="plot-05" points="395,610 575,585 645,690 440,710" />
-        <polygon className="yard-build-slot" data-slot-id="plot-06" points="770,610 965,590 1040,690 820,710" />
+        <g className="yard-build-cell" data-slot-id="plot-01"><polygon className="yard-build-slot" points="500,500 548,496 553,540 505,545" /><circle className="yard-build-spark" cx="527" cy="520" r="2.1" /><circle className="yard-build-spark yard-build-spark--second" cx="539" cy="531" r="1.5" /></g>
+        <g className="yard-build-cell" data-slot-id="plot-02"><polygon className="yard-build-slot" points="562,495 610,491 615,536 567,540" /><circle className="yard-build-spark" cx="589" cy="516" r="2.1" /><circle className="yard-build-spark yard-build-spark--second" cx="601" cy="527" r="1.5" /></g>
+        <g className="yard-build-cell" data-slot-id="plot-03"><polygon className="yard-build-slot" points="624,490 672,486 677,531 629,535" /><circle className="yard-build-spark" cx="651" cy="511" r="2.1" /><circle className="yard-build-spark yard-build-spark--second" cx="663" cy="522" r="1.5" /></g>
+        <g className="yard-build-cell" data-slot-id="plot-04"><polygon className="yard-build-slot" points="494,554 544,550 550,598 500,603" /><circle className="yard-build-spark" cx="522" cy="575" r="2.1" /><circle className="yard-build-spark yard-build-spark--second" cx="536" cy="588" r="1.5" /></g>
+        <g className="yard-build-cell" data-slot-id="plot-05"><polygon className="yard-build-slot" points="558,549 608,545 614,593 564,598" /><circle className="yard-build-spark" cx="586" cy="570" r="2.1" /><circle className="yard-build-spark yard-build-spark--second" cx="600" cy="583" r="1.5" /></g>
+        <g className="yard-build-cell" data-slot-id="plot-06"><polygon className="yard-build-slot" points="622,544 672,540 678,588 628,593" /><circle className="yard-build-spark" cx="650" cy="565" r="2.1" /><circle className="yard-build-spark yard-build-spark--second" cx="664" cy="578" r="1.5" /></g>
       </svg>
       <div className="yard-scene__shade" />
       <header className="yard-topbar">
