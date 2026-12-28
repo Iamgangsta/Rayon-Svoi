@@ -82,3 +82,7 @@ body{background:#101018}
 .yard-panel__eyebrow{color:#d6a45c;font-size:9px;font-weight:900;letter-spacing:.2em}.yard-panel h2{margin:10px 0;font-size:clamp(22px,4vw,30px)}.yard-panel p{margin:0 auto 18px;color:#c8c0b4;font-size:14px;line-height:1.55}.yard-panel__note{color:#c49b63;font-size:8px;font-weight:900;letter-spacing:.13em}
 @media(orientation:portrait){.yard-topbar{gap:5px}.yard-brand{padding:6px}.yard-brand b{font-size:9px}.yard-brand small{font-size:7px}.yard-status{padding:7px;font-size:7px}.yard-welcome{top:17%;left:3%}.yard-nav{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:3px;padding:6px}.yard-nav__item{min-height:43px}.yard-nav__item small{font-size:8px}}
 @media(orientation:landscape) and (max-height:480px){.yard-nav{padding:5px}.yard-nav__item{min-height:42px;gap:2px}.yard-welcome{top:17%}.yard-topbar{top:max(5px,env(safe-area-inset-top))}}
+
+/* Subtle, fixed building plots on the courtyard paving */
+.yard-build-slots{position:absolute;z-index:2;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.yard-build-slot{fill:rgba(248,239,215,.018);stroke:rgba(255,249,230,.34);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 1px 1px rgba(48,43,35,.28))}

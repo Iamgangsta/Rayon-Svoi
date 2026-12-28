@@ -146,6 +146,14 @@ export default function App() {
   if (screen === "resume" && district) {
     return <main className="yard-screen"><div className="yard-scene">
       <img className="yard-scene__art" src="/art/yard-background.webp" alt="Игровой двор района" />
+      <svg className="yard-build-slots" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <polygon className="yard-build-slot" data-slot-id="plot-01" points="115,500 300,475 365,560 160,600" />
+        <polygon className="yard-build-slot" data-slot-id="plot-02" points="345,500 525,485 580,575 390,610" />
+        <polygon className="yard-build-slot" data-slot-id="plot-03" points="875,500 1055,475 1115,560 920,600" />
+        <polygon className="yard-build-slot" data-slot-id="plot-04" points="1080,430 1235,410 1270,485 1125,520" />
+        <polygon className="yard-build-slot" data-slot-id="plot-05" points="395,610 575,585 645,690 440,710" />
+        <polygon className="yard-build-slot" data-slot-id="plot-06" points="770,610 965,590 1040,690 820,710" />
+      </svg>
       <div className="yard-scene__shade" />
       <header className="yard-topbar">
         <div className="yard-district"><small>ТВОЙ РАЙОН</small><strong>{district.name}</strong></div>
