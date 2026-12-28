@@ -145,7 +145,7 @@ export default function App() {
 
   if (screen === "resume" && district) {
     return <main className="yard-screen"><div className="yard-scene">
-      <img className="yard-scene__art" src="/art/concept-main-screen.webp" alt="Концепт главного двора района" />
+      <img className="yard-scene__art" src="/art/yard-background.webp" alt="Игровой двор района" />
       <div className="yard-scene__shade" />
       <header className="yard-topbar">
         <div className="yard-brand"><span className="yard-brand__mark">Р</span><span><b>РАЙОН: СВОИ</b><small>ТВОЯ ТЕРРИТОРИЯ</small></span></div>
