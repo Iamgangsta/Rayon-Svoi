@@ -43,7 +43,7 @@
 - `client/public/art/splash-screen.webp` — оригинал заставки.
 - `.github/workflows/client-build.yml` — GitHub Actions production build на Node.js 20.
 - CI build первоначальной версии прошёл успешно: run #1, commit `66309ba3d58e8901b3cecd0253f291aab4c339a6`.
-- После этого добавлен сценарий первого входа и формы создания района. Проверка нового кода в GitHub Actions была queued/in progress при последней проверке; успешный результат пока не подтверждён.
+- После добавления сценария первого входа и адаптивной формы создания района GitHub Actions завершился успешно: run #2 для commit `8c3523d0f78247b337e4a39e433dd2ea07025721` и run #3 для commit `30e57ace7dbf7f88e5194f2ce650070e17f97ba6` — оба conclusion `success`.
 
 ### Поведение приложения сейчас
 1. React запускается и показывает оригинальную заставку.
