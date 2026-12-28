@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import re
+from pathlib import Path
 from contextlib import asynccontextmanager
 from uuid import UUID
 
@@ -33,6 +34,10 @@ async def lifespan(app: FastAPI):
             max_size=int(os.getenv("DB_POOL_MAX_SIZE", "10")),
             command_timeout=10,
         )
+        schema_path = Path(__file__).resolve().parents[1] / "schema.sql"
+        schema_sql = schema_path.read_text(encoding="utf-8")
+        async with app.state.pool.acquire() as connection:
+            await connection.execute(schema_sql)
     else:
         app.state.pool = None
     try:
