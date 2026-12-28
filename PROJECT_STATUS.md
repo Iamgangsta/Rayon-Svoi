@@ -155,3 +155,14 @@ API соответствует контракту клиента: bootstrap во
 - Redis пока не добавлялся: для первого сохранения района он не требуется.
 
 Следующий этап: дождаться CI; затем согласовать/создать отдельную PostgreSQL базу и отдельный backend service, не изменяя существующие Render-сервисы. После настройки секретов применить schema.sql и провести Telegram end-to-end тест.
+
+
+### Render infrastructure update — 2026-12-28
+- Created separate PostgreSQL 18 database `rayon-svoi-db` in Frankfurt, Render ID `dpg-dcp59lks728c73b4cm0g-a`; status was confirmed `available`.
+- Database uses Render Free plan and has a scheduled expiration on 2027-01-27. This is temporary for integration testing, not production storage; migrate to a paid/non-expiring database before launch and verify backup/retention settings.
+- Created separate Python web service `rayon-svoi-api`, ID `srv-dcp59pt9fdbs73aos330`, URL https://rayon-svoi-api.onrender.com, Frankfurt, Free plan, branch `feature/game-foundation`, rootDir `server`, health check `/health`, auto deploy enabled.
+- Existing API service `rayon-svoi-api-qo50`, static client and Telegram bot were not changed.
+- Render tool did not expose the database connection string. The owner must set `DATABASE_URL` using the database's Internal Database URL and set `BOT_TOKEN` in the new API service Environment page. Never paste BOT_TOKEN into chat or GitHub.
+- On startup, backend now applies idempotent `server/schema.sql` automatically once DATABASE_URL is set.
+- CI initially failed because pytest could not import package `app`; added `server/pytest.ini` with `pythonpath = .`. A fresh run for the latest commit has not yet been confirmed.
+- Deployment/DB are not yet end-to-end ready until environment secrets are configured and `/ready` returns ready.
