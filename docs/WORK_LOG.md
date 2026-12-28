@@ -61,3 +61,13 @@
 - Server checks: run `52336016932`, job `test`, шаги `pip install -r requirements.txt` и `pytest -q` — success.
 - Оба check-run имеют conclusion `success`; это CI-сборка клиента и unit-тесты backend, не end-to-end тест Telegram/Render.
 - PR #20 остаётся Draft; по текущему состоянию GitHub PR clean/mergeable, но merge не выполнялся.
+
+
+## 2026-12-28 — Повторный CI и проверка backend onboarding
+- Проверены jobs GitHub Actions для PR #20 head `f474383e5bc66d2948379f386c04f7548ea4d3e6`: client run `52336411619` — success; server run `52336411779` — success.
+- Изучены `server/app/main.py`, `server/app/auth/telegram.py`, `server/app/db.py`, `server/schema.sql` и текущие тесты.
+- Обнаружено, что `require_pool` не мог вернуть предусмотренный 503, потому что `get_pool` выбрасывал RuntimeError раньше проверки на None.
+- Исправлена проверка пула в `require_pool`; добавлен тест на отсутствие БД-пула.
+- Коммиты исправления: `3f34493fc7c1fe2ffde8d433ac98b48e793d925f` и `b4654205b5ab1ff633f31727f7f59d0d0aa0bb68`.
+- Новые коммиты автоматически запускают CI; не считать их проверенными до получения итоговых job conclusions.
+- Ограничение: create/restore через реальный Telegram initData и PostgreSQL не выполнялся; нельзя подменять Telegram подпись или проверять на production-данных.
