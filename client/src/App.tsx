@@ -41,8 +41,8 @@ export default function App() {
     const telegram = window.Telegram?.WebApp;
     telegram?.ready?.();
     telegram?.expand?.();
-    telegram?.setHeaderColor?.("#111116");
-    telegram?.setBackgroundColor?.("#111116");
+    telegram?.setHeaderColor?.("#78836a");
+    telegram?.setBackgroundColor?.("#b8c5a5");
 
     const image = new Image();
     image.src = SPLASH_IMAGE;
@@ -148,9 +148,7 @@ export default function App() {
       <img className="yard-scene__art" src="/art/yard-background.webp" alt="Игровой двор района" />
       <div className="yard-scene__shade" />
       <header className="yard-topbar">
-        <div className="yard-brand"><span className="yard-brand__mark">Р</span><span><b>РАЙОН: СВОИ</b><small>ТВОЯ ТЕРРИТОРИЯ</small></span></div>
         <div className="yard-district"><small>ТВОЙ РАЙОН</small><strong>{district.name}</strong></div>
-        <div className="yard-status"><span className="yard-status__dot" /> СОХРАНЕНО</div>
       </header>
     </div></main>;
   }
