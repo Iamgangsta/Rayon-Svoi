@@ -1,5 +1,27 @@
 # Журнал работ — РАЙОН: СВОИ
 
+
+## 2026-12-28 — backend foundation: FastAPI, Telegram auth, PostgreSQL schema
+
+### Добавлено в `feature/game-foundation`
+- FastAPI app: `GET /health`, `GET /ready`, `GET /api/player/bootstrap`, `POST /api/districts`.
+- Проверка подписи Telegram Web App initData через HMAC-SHA256 согласно официальной документации; сравнение подписи constant-time, защита от повторяющихся полей, проверка auth_date (24 часа по умолчанию).
+- Получение Telegram user ID только из успешно проверенных подписанных данных; BOT_TOKEN хранится только в переменной окружения.
+- asyncpg connection pool с настраиваемыми пределами.
+- PostgreSQL schema для players и districts, уникальный Telegram user ID и максимум один район на игрока.
+- Валидация и нормализация названия района (3–24 символа), параметризованные запросы и конфликт при повторном создании.
+- Тесты подписи Telegram и GitHub Actions workflow для pytest.
+
+### Проверки и ограничения
+- Workflow Server checks создан; на момент записи запуск queued/running, итоговый статус ещё не подтверждён.
+- Тесты не запускались в локальном runtime этого чата; не заявлять их прохождение до результата CI.
+- PostgreSQL не создана/не подключена, схема не применена, BOT_TOKEN не настроен, деплой не выполнялся.
+- Реальная авторизация и сохранение района внутри Telegram пока не проверены.
+- `main`, PR №19 и существующие Render-сервисы не изменялись.
+
+### Следующий этап
+Подтвердить CI; затем отдельно настроить PostgreSQL и backend deployment, применить схему и провести end-to-end тест в Telegram.
+
 ## 2026-12-28 — сценарий первого входа и создания района (клиентская часть)
 
 ### Реализовано в `feature/game-foundation`
