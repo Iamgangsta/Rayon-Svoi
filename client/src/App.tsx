@@ -152,7 +152,6 @@ export default function App() {
         <div className="yard-district"><small>ТВОЙ РАЙОН</small><strong>{district.name}</strong></div>
         <div className="yard-status"><span className="yard-status__dot" /> СОХРАНЕНО</div>
       </header>
-      <div className="yard-welcome"><span>СНОВА ДОМА</span><h1>{district.name}</h1><p>Твой район. Твои правила.</p></div>
     </div></main>;
   }
 

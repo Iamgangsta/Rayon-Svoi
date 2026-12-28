@@ -56,10 +56,10 @@ body{background:#101018}
 @media(prefers-reduced-motion:reduce){.entry__spinner{animation:none}}
 
 /* Main district courtyard */
-.yard-screen{position:relative;width:100%;height:100%;min-height:100svh;overflow:hidden;background:#101116;color:#fff}
-.yard-scene{position:relative;width:100%;height:100%;min-height:100svh;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#39423d 0,#171b1b 68%,#090b0d 100%)}
-.yard-scene__art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;background:#101116}
-.yard-scene__shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(7,9,12,.86),rgba(7,9,12,.12) 20%,transparent 55%,rgba(7,9,12,.24) 76%,rgba(7,9,12,.94))}
+.yard-screen{position:relative;width:100vw;height:100dvh;min-height:100svh;overflow:hidden;background:#101116;color:#fff}
+.yard-scene{position:relative;width:100%;height:100%;min-height:100svh;overflow:hidden;background:#b8c5a5}
+.yard-scene__art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;background:#b8c5a5}
+.yard-scene__shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(7,9,12,.30),rgba(7,9,12,.05) 22%,transparent 66%,rgba(7,9,12,.10))}
 .yard-topbar{position:absolute;z-index:2;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
 .yard-brand{display:flex;align-items:center;gap:9px;padding:7px 11px;border:1px solid rgba(222,180,119,.35);border-radius:12px;background:rgba(12,14,17,.76);backdrop-filter:blur(12px)}
 .yard-brand__mark{display:grid;place-items:center;width:31px;height:31px;border:1px solid #d6a45c;border-radius:8px;color:#f0c47e;font-weight:1000}
