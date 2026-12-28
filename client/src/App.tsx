@@ -4,26 +4,7 @@ const SPLASH_IMAGE = "/art/splash-screen.webp";
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/+$/, "");
 
 type Screen = "splash" | "rotate" | "checking" | "create" | "resume" | "error" | "telegram";
-type District = { id: string; name: string };\n
-type YardSection = "yard" | "hero" | "inventory" | "quests" | "friends" | "chat" | "rating" | "path" | "shop";
-const NAV_ITEMS: { id: YardSection; label: string; icon: string }[] = [
-  { id: "yard", label: "Двор", icon: "⌂" }, { id: "hero", label: "Герой", icon: "♟" },
-  { id: "inventory", label: "Инвентарь", icon: "▣" }, { id: "quests", label: "Квесты", icon: "⚑" },
-  { id: "friends", label: "Друзья", icon: "♧" }, { id: "chat", label: "Чат", icon: "☷" },
-  { id: "rating", label: "Рейтинг", icon: "★" }, { id: "path", label: "Путь", icon: "⌁" },
-  { id: "shop", label: "Магазин", icon: "◇" }
-];
-const SECTION_COPY: Record<YardSection, { title: string; text: string }> = {
-  yard: { title: "Главный двор", text: "Твоя территория. Здесь начинается жизнь района." },
-  hero: { title: "Герой", text: "Профиль, характеристики и развитие героя появятся на следующем этапе." },
-  inventory: { title: "Инвентарь", text: "Здесь будут храниться предметы и ресурсы твоего района." },
-  quests: { title: "Задания", text: "Задания и награды будут доступны после подключения игровых систем." },
-  friends: { title: "Друзья", text: "Приглашай знакомых и развивай район вместе." },
-  chat: { title: "Районный чат", text: "Общение жителей района появится на следующем этапе." },
-  rating: { title: "Рейтинг", text: "Таблица лидеров появится после запуска рейтинговой системы." },
-  path: { title: "Путь района", text: "Постепенно открывай новые возможности и территории." },
-  shop: { title: "Магазин", text: "Магазин будет подключён после реализации экономики." }
-};
+type District = { id: string; name: string };
 
 type BootstrapResponse = { district: District | null };
 
@@ -53,7 +34,7 @@ export default function App() {
   const [districtName, setDistrictName] = useState("");
   const [district, setDistrict] = useState<District | null>(null);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");\n  const [yardSection, setYardSection] = useState<YardSection>("yard");
+  const [message, setMessage] = useState("");
   const bootstrapStarted = useRef(false);
 
   useEffect(() => {
@@ -172,14 +153,6 @@ export default function App() {
         <div className="yard-status"><span className="yard-status__dot" /> СОХРАНЕНО</div>
       </header>
       <div className="yard-welcome"><span>СНОВА ДОМА</span><h1>{district.name}</h1><p>Твой район. Твои правила.</p></div>
-      {yardSection !== "yard" && <section className="yard-panel" role="dialog" aria-modal="true" aria-labelledby="yard-panel-title">
-        <button className="yard-panel__close" onClick={() => setYardSection("yard")} aria-label="Закрыть">×</button>
-        <span className="yard-panel__eyebrow">РАЙОН: СВОИ</span><h2 id="yard-panel-title">{SECTION_COPY[yardSection].title}</h2><p>{SECTION_COPY[yardSection].text}</p>
-        <span className="yard-panel__note">РАЗДЕЛ БУДЕТ ОТКРЫТ В СЛЕДУЮЩЕМ ОБНОВЛЕНИИ</span>
-      </section>}
-      <nav className="yard-nav" aria-label="Главное меню">
-        {NAV_ITEMS.map(item => <button key={item.id} className={yardSection === item.id ? "yard-nav__item is-active" : "yard-nav__item"} onClick={() => setYardSection(item.id)}><span>{item.icon}</span><small>{item.label}</small></button>)}
-      </nav>
     </div></main>;
   }
 
