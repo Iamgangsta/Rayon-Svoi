@@ -1,9 +1,9 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 
 const SPLASH_IMAGE = "/art/splash-screen.webp";
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/+$/, "");
 
-type Screen = "splash" | "checking" | "create" | "resume" | "error" | "telegram";
+type Screen = "splash" | "rotate" | "checking" | "create" | "resume" | "error" | "telegram";
 type District = { id: string; name: string };
 type BootstrapResponse = { district: District | null };
 
@@ -16,9 +16,15 @@ declare global {
         expand?: () => void;
         setHeaderColor?: (color: string) => void;
         setBackgroundColor?: (color: string) => void;
+        requestFullscreen?: () => void;
+        lockOrientation?: () => void;
       };
     };
   }
+}
+
+function isLandscape() {
+  return window.matchMedia("(orientation: landscape)").matches;
 }
 
 export default function App() {
@@ -28,6 +34,7 @@ export default function App() {
   const [district, setDistrict] = useState<District | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const bootstrapStarted = useRef(false);
 
   useEffect(() => {
     const telegram = window.Telegram?.WebApp;
@@ -43,10 +50,41 @@ export default function App() {
         setScreen("telegram");
         return;
       }
-      void loadPlayer(telegram.initData);
+      if (isLandscape()) {
+        bootstrapStarted.current = true;
+        void loadPlayer(telegram.initData);
+      } else {
+        setScreen("rotate");
+      }
     }, 900);
     image.onerror = () => setImageFailed(true);
   }, []);
+
+  useEffect(() => {
+    if (screen !== "rotate") return;
+    const onOrientationChange = () => {
+      if (!isLandscape() || bootstrapStarted.current) return;
+      const initData = window.Telegram?.WebApp?.initData;
+      if (!initData) {
+        setScreen("telegram");
+        return;
+      }
+      bootstrapStarted.current = true;
+      try {
+        window.Telegram?.WebApp?.lockOrientation?.();
+      } catch {
+        // Orientation locking is optional; the in-app prompt remains the fallback.
+      }
+      void loadPlayer(initData);
+    };
+    window.addEventListener("resize", onOrientationChange);
+    window.addEventListener("orientationchange", onOrientationChange);
+    onOrientationChange();
+    return () => {
+      window.removeEventListener("resize", onOrientationChange);
+      window.removeEventListener("orientationchange", onOrientationChange);
+    };
+  }, [screen]);
 
   async function loadPlayer(initData: string) {
     setScreen("checking");
@@ -109,6 +147,19 @@ export default function App() {
       {!imageFailed ? <img className="splash__image splash__image--ready" src={SPLASH_IMAGE} alt="РАЙОН: СВОИ" /> :
         <section className="splash__error" role="alert"><strong>РАЙОН: СВОИ</strong><span>Не удалось загрузить заставку.</span><button onClick={() => window.location.reload()}>Повторить</button></section>}
       {!imageFailed && <div className="splash__loading"><span className="splash__loading-label">ЗАГРУЗКА...</span><span className="splash__track"><span /></span></div>}
+    </main>;
+  }
+
+  if (screen === "rotate") {
+    return <main className="rotate-screen" aria-label="Поверните устройство">
+      <div className="rotate-screen__glow" />
+      <div className="rotate-screen__content">
+        <div className="rotate-screen__phone" aria-hidden="true"><span /></div>
+        <span className="rotate-screen__eyebrow">РАЙОН: СВОИ</span>
+        <h1>Поверните устройство</h1>
+        <p>Для комфортной игры переведите телефон в горизонтальное положение.</p>
+        <div className="rotate-screen__hint"><span /> Ожидаем поворот экрана</div>
+      </div>
     </main>;
   }
 
