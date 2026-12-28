@@ -1,0 +1,21 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#101018;color:#fff;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+html,body,#root{width:100%;min-width:320px;min-height:100%;height:100%;margin:0;overflow:hidden}
+body{background:#101018}
+.splash{position:relative;display:grid;place-items:center;width:100%;height:100%;min-height:100svh;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 45%,rgba(89,46,63,.22),transparent 65%),#101018}
+.splash__art{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
+.splash__image{display:block;width:100%;height:100%;object-fit:contain;object-position:center;opacity:0;transition:opacity 650ms ease}
+.splash__image--ready{opacity:1}
+.splash__loading{position:absolute;z-index:2;left:50%;bottom:max(20px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:9px;width:min(240px,42vw);transform:translateX(-50%);opacity:.92;transition:opacity 450ms ease;text-shadow:0 2px 8px #000}
+.splash__loading--ready{animation:loading-breathe 1.8s ease-in-out infinite}
+.splash__loading-label{font-size:clamp(9px,1.5vw,12px);font-weight:800;letter-spacing:.2em}
+.splash__track{width:100%;height:3px;overflow:hidden;border-radius:20px;background:rgba(255,255,255,.25)}
+.splash__track span{display:block;width:38%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#e7a05c,#fff0c9);animation:loading-slide 1.35s ease-in-out infinite}
+.splash__error{position:relative;z-index:3;display:grid;justify-items:center;gap:12px;padding:24px;text-align:center}
+.splash__error strong{font-size:clamp(24px,5vw,42px);letter-spacing:.06em}
+.splash__error span{color:#d0cbd0;font-size:14px}
+.splash__error button{border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:10px 18px;color:#fff;background:rgba(255,255,255,.1);font:inherit;font-weight:700}
+@keyframes loading-slide{from{transform:translateX(-115%)}to{transform:translateX(270%)}}
+@keyframes loading-breathe{0%,100%{opacity:.72}50%{opacity:1}}
+@media(orientation:portrait){.splash__loading{width:min(190px,58vw);bottom:max(14px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
