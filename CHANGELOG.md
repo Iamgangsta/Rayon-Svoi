@@ -1,6 +1,15 @@
 # Журнал работ — РАЙОН: СВОИ
 
 
+## 2026-12-28 — отдельные ресурсы Render для backend
+- Создана отдельная PostgreSQL 18 `rayon-svoi-db` в Frankfurt (Free, временная; expiration 2027-01-27).
+- Создан отдельный Python API service `rayon-svoi-api` на ветке `feature/game-foundation`, rootDir `server`, URL https://rayon-svoi-api.onrender.com. Существующие сервисы не менялись.
+- Backend при старте применяет `server/schema.sql` автоматически, если задана DATABASE_URL.
+- CI выявил ошибку импорта pytest `No module named app`; добавлен `server/pytest.ini` с `pythonpath = .`. Итог повторного CI пока не подтверждён.
+- Render connector не вернул connection string; владельцу нужно задать DATABASE_URL (Internal Database URL) и BOT_TOKEN в Environment нового API service, не отправляя токен в чат.
+- До настройки этих двух переменных и проверки `/ready` API не считать готовым к Telegram авторизации или сохранению данных.
+
+
 ## 2026-12-28 — backend foundation: FastAPI, Telegram auth, PostgreSQL schema
 
 ### Добавлено в `feature/game-foundation`
