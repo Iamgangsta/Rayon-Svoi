@@ -35,12 +35,13 @@ On Windows PowerShell, set the environment variable before running `npm start`.
 
 ## Deploy on Render
 
-Create a **Background Worker** connected to this repository:
+Create a **Web Service** connected to this repository:
 
 - Branch: `main` only after this feature branch has been reviewed and merged.
 - Root Directory: `bot`
 - Build Command: `npm install`
 - Start Command: `npm start`
+- Health Check Path: `/health`
 
 Add `BOT_TOKEN` in the Render environment settings. Add `MINI_APP_URL` after the frontend has a public HTTPS address.
 
