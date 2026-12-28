@@ -84,3 +84,9 @@
 - Добавлен отдельный отчёт `docs/TECHNICAL_AUDIT_2026-12-28.md`; актуальный блок добавлен в `PROJECT_STATUS.md`.
 - `main`, PR #19/#20 и настройки Render не изменялись. Секреты не запрашивались и не публиковались.
 - Следующий шаг: read-only проверка Render API configuration + /ready, затем безопасные integration tests create/restore.
+
+
+## 2026-12-28 — Уточнение API deploy после сравнения Git
+- Read-only Render settings: API на `feature/game-foundation`, autoDeploy при коммите, Free, health check `/health`; Static Site на `feature/game-foundation`; bot на `feature/telegram-bot-start`.
+- Git compare `e9d5d6f...2dc543a` показал, что после API deploy backend-файлы не менялись, изменения были только в документации и client. API не требует redeploy только ради совпадения SHA с общим HEAD.
+- Осталось проверить /ready и реальный create/restore flow.

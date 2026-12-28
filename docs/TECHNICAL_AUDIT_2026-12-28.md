@@ -13,13 +13,13 @@
 - Client build выполняет `npm install` и `npm run build`.
 - Server checks выполняет установку зависимостей и `pytest -q`.
 - Render Static Site `rayon-svoi-test-client-v2`: последний deploy `dep-dcpa4b5ckfvc73b47u00`, статус live, commit `dccecb8` (пользовательская заставка). Последующий коммит `2dc543a` содержит документацию, не клиентский код.
-- Render API `rayon-svoi-api`: последний deploy `dep-dcp8vrbqlpks73bfl0i0`, статус live, но собран с commit `e9d5d6f`, а не с текущим HEAD. В логах видны успешные ответы GET /health (200).
+- Render API `rayon-svoi-api`: последний deploy `dep-dcp8vrbqlpks73bfl0i0`, статус live, commit `e9d5d6f`. Сравнение этого commit с HEAD показало, что последующие 5 коммитов меняли только документацию и клиентские файлы; файлов `server/**` среди изменений нет. Поэтому API deploy соответствует последнему изменению backend-кода, а не является устаревшим по серверной части. В логах видны успешные ответы GET /health (200).
 - Render Telegram bot: deploy `dep-dcp9lik9v7es73eh9g2g`, статус live, commit `c3334e1` (webhook mode).
 - Ветка содержит FastAPI endpoints `/health`, `/ready`, `/api/player/bootstrap`, `POST /api/districts`; Telegram initData HMAC-SHA256 validation; asyncpg pool; schema для players/districts; unit tests.
 - Клиент использует `VITE_API_BASE_URL` и отправляет raw Telegram initData в `X-Telegram-Init-Data`.
 
 ## Ограничения и риски
-1. **API deploy отстаёт от Git HEAD.** Render API всё ещё работает на commit `e9d5d6f`; нельзя считать, что весь текущий код ветки уже находится в работающем API.
+1. **API deploy не совпадает с общим HEAD, но backend-код не отстаёт.** Сравнение `e9d5d6f...2dc543a` показало, что после API deploy менялись только docs и client. Render API настроен на `feature/game-foundation` с autoDeploy on commit; серверная часть соответствует последнему изменению `server/**`.
 2. **Readiness не перепроверена в этой ревизии.** Логи подтверждают /health 200, но текущий доступ к /ready и фактическое подключение БД независимо не подтверждены. Вызовы API с настоящим Telegram initData не выполнялись.
 3. **End-to-end не подтверждён.** Нет доказательства полного цикла: Telegram → bootstrap → создание района → запись PostgreSQL → повторный вход и восстановление.
 4. **Ветка и production Static Site различаются по назначению.** Текущий live deploy клиента подтверждён на commit `dccecb8`; не следует путать это с полным выпуском приложения.
@@ -28,12 +28,10 @@
 7. **Состояние PostgreSQL и секретных переменных нельзя считать проверенным только по статусу Render.** Не раскрывать и не записывать значения BOT_TOKEN/DATABASE_URL в Git или чат.
 
 ## Приоритетные следующие шаги
-1. Проверить текущие Render service settings и API deploy source/branch, не меняя сервисы.
-2. Проверить /ready и журналы запуска API; подтвердить подключение к PostgreSQL без чтения/изменения пользовательских данных.
-3. Сверить API deploy commit с веткой и решить, требуется ли deploy актуального кода. Перед deploy проверить, что сервис настроен на ожидаемую ветку и автодеплой; не менять production-настройки без необходимости.
-4. Добавить backend integration tests с тестовой БД: создание района, повторное создание (409), bootstrap существующего района, параллельные запросы.
-5. Провести end-to-end тест с владельцем в Telegram на его собственном тестовом аккаунте и без искусственной подделки initData.
-6. После доказанного create/restore переходить к игровому двору по утверждённому концепту.
+1. Проверить /ready и журналы запуска API; подтвердить подключение к PostgreSQL без чтения/изменения пользовательских данных.
+2. Добавить backend integration tests с тестовой БД: создание района, повторное создание (409), bootstrap существующего района, параллельные запросы.
+3. Провести end-to-end тест с владельцем в Telegram на его собственном тестовом аккаунте и без искусственной подделки initData.
+4. После доказанного create/restore переходить к игровому двору по утверждённому концепту.
 
 ## Разделение статусов
 - **Реализовано в коде:** backend bootstrap/create, Telegram HMAC validation, PostgreSQL schema, клиентские запросы.
@@ -46,3 +44,10 @@
 - Не изменять `main`, не сливать Draft PR #20/#19 без отдельного разрешения.
 - Не удалять и не переводить Render сервисы на платный тариф без отдельного разрешения.
 - Секреты и реальные значения переменных окружения не помещать в Git, логи отчёта или чат.
+
+
+## Уточнение по API deploy
+- Read-only проверка Render service settings подтвердила: API настроен на ветку `feature/game-foundation`, autoDeploy включён при коммите, тариф Free, health check `/health`.
+- Сравнение `e9d5d6f...2dc543a` показало изменения только в CHANGELOG/PROJECT_STATUS и client-файлах; `server/**` не менялся. Следовательно, API deploy `e9d5d6f` содержит актуальный backend-код на момент ревизии. Первоначальная формулировка о том, что backend deploy отстаёт, была слишком широкой и исправлена.
+- Static Site также настроен на `feature/game-foundation` с autoDeploy при коммите; bot — на `feature/telegram-bot-start` с autoDeploy.
+- Фактическая проверка `/ready` всё ещё нужна: Render service config и /health 200 не доказывают DB readiness.

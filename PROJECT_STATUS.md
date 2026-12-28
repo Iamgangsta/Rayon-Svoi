@@ -249,3 +249,9 @@ API соответствует контракту клиента: bootstrap во
 - Экран поворота работает при первоначальном входе в portrait, но обработчик возврата в portrait после старта игры пока не реализован.
 - Полноценный игровой двор ещё не реализован; исходный концепт сохранён как источник истины.
 - Подробности и приоритеты: `docs/TECHNICAL_AUDIT_2026-12-28.md`.
+
+
+### Уточнение ревизии API — 2026-12-28
+- Read-only настройки Render подтвердили API branch `feature/game-foundation`, autoDeploy on commit, Free plan, health check `/health`.
+- Сравнение API deploy commit `e9d5d6f` с HEAD `2dc543a` показало, что после deploy менялись только документация и client-файлы; `server/**` не менялся. API deploy содержит актуальный backend-код, повторный deploy только ради синхронизации SHA не нужен.
+- `/health` 200 подтверждён логами; `/ready` и end-to-end PostgreSQL flow всё ещё требуют проверки.
