@@ -1,0 +1,17 @@
+{
+  "name": "rayon-svoi-telegram-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Telegram entry bot for РАЙОН: СВОИ",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "check": "node --check src/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "grammy": "^1.35.0"
+  }
+}
