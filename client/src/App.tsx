@@ -1,24 +1,156 @@
-import { useEffect, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
+
 const SPLASH_IMAGE = "/art/splash-screen.webp";
+
+type Screen = "splash" | "checking" | "create" | "resume" | "error" | "telegram";
+type District = { id: string; name: string };
+type BootstrapResponse = { district: District | null };
+
+declare global {
+  interface Window {
+    Telegram?: {
+      WebApp?: {
+        initData?: string;
+        ready?: () => void;
+        expand?: () => void;
+        setHeaderColor?: (color: string) => void;
+        setBackgroundColor?: (color: string) => void;
+      };
+    };
+  }
+}
+
 export default function App() {
-  const [imageReady, setImageReady] = useState(false);
+  const [screen, setScreen] = useState<Screen>("splash");
   const [imageFailed, setImageFailed] = useState(false);
+  const [districtName, setDistrictName] = useState("");
+  const [district, setDistrict] = useState<District | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
   useEffect(() => {
+    const telegram = window.Telegram?.WebApp;
+    telegram?.ready?.();
+    telegram?.expand?.();
+    telegram?.setHeaderColor?.("#111116");
+    telegram?.setBackgroundColor?.("#111116");
+
     const image = new Image();
     image.src = SPLASH_IMAGE;
-    image.onload = () => setImageReady(true);
+    image.onload = () => window.setTimeout(() => {
+      if (!telegram?.initData) {
+        setScreen("telegram");
+        return;
+      }
+      void loadPlayer(telegram.initData);
+    }, 900);
     image.onerror = () => setImageFailed(true);
   }, []);
-  return <main className="splash" aria-label="РАЙОН: СВОИ">
-    <div className="splash__art" aria-hidden="true">
-      {!imageFailed && <img className={imageReady ? "splash__image splash__image--ready" : "splash__image"} src={SPLASH_IMAGE} alt="" onLoad={() => setImageReady(true)} onError={() => setImageFailed(true)} />}
-    </div>
-    {imageFailed ? <section className="splash__error" role="alert">
-      <strong>РАЙОН: СВОИ</strong><span>Не удалось загрузить заставку.</span>
-      <button onClick={() => window.location.reload()}>Повторить</button>
-    </section> : <div className={imageReady ? "splash__loading splash__loading--ready" : "splash__loading"} aria-live="polite">
-      <span className="splash__loading-label">{imageReady ? "ГОТОВИМ ТВОЙ РАЙОН" : "ЗАГРУЗКА..."}</span>
-      <span className="splash__track"><span /></span>
-    </div>}
+
+  async function loadPlayer(initData: string) {
+    setScreen("checking");
+    try {
+      const response = await fetch("/api/player/bootstrap", {
+        headers: { "X-Telegram-Init-Data": initData }
+      });
+      if (!response.ok) throw new Error(response.status === 503
+        ? "Сервер игры пока не подключён. Попробуй позже."
+        : "Не удалось загрузить данные игрока.");
+      const data = await response.json() as BootstrapResponse;
+      if (data.district) {
+        setDistrict(data.district);
+        setScreen("resume");
+      } else {
+        setScreen("create");
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Ошибка соединения.");
+      setScreen("error");
+    }
+  }
+
+  async function createDistrict(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const name = districtName.trim();
+    if (name.length < 3 || name.length > 24) {
+      setMessage("Название должно содержать от 3 до 24 символов.");
+      return;
+    }
+    const initData = window.Telegram?.WebApp?.initData;
+    if (!initData) {
+      setMessage("Создание района доступно только внутри Telegram.");
+      return;
+    }
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/districts", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": initData
+        },
+        body: JSON.stringify({ name })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.detail || "Не удалось создать район.");
+      setDistrict(data.district);
+      setScreen("resume");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Ошибка соединения.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (screen === "splash") {
+    return <main className="splash" aria-label="РАЙОН: СВОИ">
+      {!imageFailed ? <img className="splash__image splash__image--ready" src={SPLASH_IMAGE} alt="РАЙОН: СВОИ" /> :
+        <section className="splash__error" role="alert"><strong>РАЙОН: СВОИ</strong><span>Не удалось загрузить заставку.</span><button onClick={() => window.location.reload()}>Повторить</button></section>}
+      {!imageFailed && <div className="splash__loading"><span className="splash__loading-label">ЗАГРУЗКА...</span><span className="splash__track"><span /></span></div>}
+    </main>;
+  }
+
+  return <main className="entry">
+    <div className="entry__backdrop" />
+    <section className="entry__panel">
+      <div className="entry__brand">РАЙОН: СВОИ</div>
+      {screen === "checking" && <>
+        <div className="entry__spinner" />
+        <h1>Проверяем твой район</h1>
+        <p>Подключаемся к игровому серверу...</p>
+      </>}
+      {screen === "telegram" && <>
+        <h1>Открой игру в Telegram</h1>
+        <p>Чтобы создать и сохранить свой район, запусти мини-приложение через бота <strong>@Rayonsvoibot</strong>.</p>
+      </>}
+      {screen === "create" && <>
+        <span className="entry__eyebrow">ТВОЯ ИСТОРИЯ НАЧИНАЕТСЯ ЗДЕСЬ</span>
+        <h1>Создай свой район</h1>
+        <p>Придумай название. Это будет твоя территория.</p>
+        <form onSubmit={createDistrict}>
+          <label htmlFor="district-name">Название района</label>
+          <input id="district-name" value={districtName} onChange={e => setDistrictName(e.target.value)} minLength={3} maxLength={24} placeholder="Например, Южный" autoComplete="off" required />
+          <span className="entry__hint">От 3 до 24 символов</span>
+          <button className="entry__button" type="submit" disabled={busy || districtName.trim().length < 3}>{busy ? "СОЗДАЁМ..." : "СОЗДАТЬ РАЙОН"}</button>
+        </form>
+      </>}
+      {screen === "resume" && <>
+        <span className="entry__eyebrow">СНОВА ДОМА</span>
+        <h1>Твой район найден</h1>
+        <p className="entry__district">{district?.name}</p>
+        <p>Сохранённые данные получены. Следующий этап — подключение игрового двора.</p>
+      </>}
+      {screen === "error" && <>
+        <h1>Не удалось подключиться</h1>
+        <p>{message}</p>
+        <button className="entry__button" onClick={() => {
+          const initData = window.Telegram?.WebApp?.initData;
+          if (initData) void loadPlayer(initData);
+          else setScreen("telegram");
+        }}>ПОВТОРИТЬ</button>
+      </>}
+      {message && screen === "create" && <p className="entry__message" role="alert">{message}</p>}
+    </section>
   </main>;
 }
