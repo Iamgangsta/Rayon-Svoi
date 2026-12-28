@@ -193,3 +193,11 @@ API соответствует контракту клиента: bootstrap во
 - Открытый PR №19 относится к другой ветке `feature/telegram-bot-start`; его не менять.
 - PR для `feature/game-foundation` подготавливается отдельно как Draft.
 - `main` не изменён; merge и переключение production Static Site не выполнялись.
+
+
+### CI PR №20 — 2026-12-28
+- Для PR head `bcf3505a94d61ed7b8dff73faca6b0f178d01281` GitHub Actions завершил обе проверки успешно.
+- Client build: run `52336017032`, job `build`, шаги `npm install` и `npm run build` — success.
+- Server checks: run `52336016932`, job `test`, шаги `pip install -r requirements.txt` и `pytest -q` — success.
+- Оба check-run имеют conclusion `success`; это CI-сборка клиента и unit-тесты backend, не end-to-end тест Telegram/Render.
+- PR #20 остаётся Draft; по текущему состоянию GitHub PR clean/mergeable, но merge не выполнялся.
