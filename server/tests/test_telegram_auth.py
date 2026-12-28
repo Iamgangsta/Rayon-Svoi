@@ -46,3 +46,22 @@ def test_expired_init_data_is_rejected():
 def test_future_auth_date_is_rejected():
     with pytest.raises(TelegramAuthError):
         validate_init_data(make_init_data(auth_date=1_700_000_200), TOKEN, now=1_700_000_100)
+
+
+
+def test_require_pool_returns_service_unavailable_when_database_is_missing():
+    from types import SimpleNamespace
+
+    from fastapi import HTTPException
+
+    from app.main import require_pool
+
+    request = SimpleNamespace(
+        app=SimpleNamespace(state=SimpleNamespace(pool=None))
+    )
+
+    with pytest.raises(HTTPException) as error:
+        require_pool(request)
+
+    assert error.value.status_code == 503
+    assert error.value.detail == "База данных игры пока не подключена."
