@@ -12,7 +12,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 
 from app.auth.telegram import TelegramAuthError, TelegramUser, validate_init_data
-from app.db import get_pool
 
 
 DATABASE_URL = os.getenv("DATABASE_URL", "")
@@ -106,7 +105,7 @@ async def ensure_player(pool: asyncpg.Pool, user: TelegramUser) -> UUID:
 
 
 def require_pool(request: Request) -> asyncpg.Pool:
-    pool = get_pool(request)
+    pool = getattr(request.app.state, "pool", None)
     if pool is None:
         raise HTTPException(
             status_code=503, detail="База данных игры пока не подключена."
