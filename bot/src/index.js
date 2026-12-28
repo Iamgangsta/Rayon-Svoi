@@ -1,4 +1,5 @@
 import { Bot, InlineKeyboard } from "grammy";
+import { createServer } from "node:http";
 
 const token = process.env.BOT_TOKEN;
 const miniAppUrl = process.env.MINI_APP_URL?.trim();
@@ -14,6 +15,17 @@ if (miniAppUrl && !miniAppUrl.startsWith("https://")) {
 }
 
 const bot = new Bot(token);
+
+// Render Web Service health endpoint. Telegram updates are received via long polling.
+const healthServer = createServer((request, response) => {
+  if (request.url === "/health" && request.method === "GET") {
+    response.writeHead(200, { "content-type": "application/json" });
+    response.end(JSON.stringify({ status: "ok", service: "rayon-svoi-telegram-bot" }));
+    return;
+  }
+  response.writeHead(404, { "content-type": "application/json" });
+  response.end(JSON.stringify({ error: "not_found" }));
+});
 
 const welcomeText = `🏙 РАЙОН: СВОИ
 
@@ -73,6 +85,10 @@ async function configureMenuButton() {
 }
 
 async function start() {
+  const port = Number(process.env.PORT || 10000);
+  healthServer.listen(port, "0.0.0.0", () => {
+    console.log(`Health server listening on port ${port}`);
+  });
   await configureMenuButton();
   await bot.api.setMyCommands([
     { command: "start", description: "Запустить игру" },
@@ -90,7 +106,7 @@ async function start() {
 async function shutdown(signal) {
   console.log(`Received ${signal}; stopping bot...`);
   await bot.stop();
-  process.exit(0);
+  healthServer.close(() => process.exit(0));
 }
 
 process.once("SIGINT", () => void shutdown("SIGINT"));
