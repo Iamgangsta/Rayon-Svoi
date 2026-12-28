@@ -201,3 +201,12 @@ API соответствует контракту клиента: bootstrap во
 - Server checks: run `52336016932`, job `test`, шаги `pip install -r requirements.txt` и `pytest -q` — success.
 - Оба check-run имеют conclusion `success`; это CI-сборка клиента и unit-тесты backend, не end-to-end тест Telegram/Render.
 - PR #20 остаётся Draft; по текущему состоянию GitHub PR clean/mergeable, но merge не выполнялся.
+
+
+### Backend hardening — 2026-12-28
+- Повторно проверены GitHub Actions на PR #20 head `f474383e5bc66d2948379f386c04f7548ea4d3e6`: client build run `52336411619` и server checks run `52336411779`, оба завершились с conclusion `success`.
+- При чтении backend найден дефект: `require_pool` вызывал `get_pool`, который выбрасывал RuntimeError при отсутствии пула, поэтому ожидаемый HTTP 503 не возвращался.
+- Исправлено: `require_pool` теперь проверяет `app.state.pool` напрямую и возвращает HTTP 503 с сообщением о неподключённой БД.
+- Добавлен unit test на поведение при отсутствующем пуле.
+- Новые коммиты после этой проверки запускают CI повторно; результат для новых head нужно подтвердить отдельно.
+- Реальный create/restore flow через Telegram пока не подтверждён: для него нужен настоящий Telegram initData и проверка с тестовой/изолированной записью в БД. Production данные не трогать.
