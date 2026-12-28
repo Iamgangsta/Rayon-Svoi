@@ -86,3 +86,10 @@ body{background:#101018}
 /* Subtle, fixed building plots on the courtyard paving */
 .yard-build-slots{position:absolute;z-index:2;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .yard-build-slot{fill:rgba(248,239,215,.018);stroke:rgba(255,249,230,.34);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 1px 1px rgba(48,43,35,.28))}
+
+
+/* Combined construction plot presentation */
+.yard-nav{grid-template-columns:minmax(110px,180px);left:50%;right:auto;transform:translateX(-50%);width:max-content;min-width:132px}
+.yard-build-slot{transition:fill .2s ease,stroke .2s ease,stroke-width .2s ease}
+.yard-screen.is-construction .yard-build-slot{fill:rgba(255,244,211,.10);stroke:rgba(255,235,177,.88);stroke-width:2.6;filter:drop-shadow(0 1px 3px rgba(67,49,22,.55))}
+.yard-screen.is-construction .yard-nav__item{border-color:rgba(225,178,103,.75);background:linear-gradient(180deg,rgba(194,139,66,.32),rgba(194,139,66,.12));color:#ffe0a9}

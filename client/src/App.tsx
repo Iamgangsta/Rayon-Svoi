@@ -35,6 +35,7 @@ export default function App() {
   const [district, setDistrict] = useState<District | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [constructionOpen, setConstructionOpen] = useState(false);
   const bootstrapStarted = useRef(false);
 
   useEffect(() => {
@@ -144,7 +145,7 @@ export default function App() {
   }
 
   if (screen === "resume" && district) {
-    return <main className="yard-screen"><div className="yard-scene">
+    return <main className={`yard-screen${constructionOpen ? " is-construction" : ""}`}><div className="yard-scene">
       <img className="yard-scene__art" src="/art/yard-background.webp" alt="Игровой двор района" />
       <svg className="yard-build-slots" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <polygon className="yard-build-slot" data-slot-id="plot-01" points="115,500 300,475 365,560 160,600" />
@@ -158,6 +159,11 @@ export default function App() {
       <header className="yard-topbar">
         <div className="yard-district"><small>ТВОЙ РАЙОН</small><strong>{district.name}</strong></div>
       </header>
+      <nav className="yard-nav" aria-label="Игровое меню">
+        <button className={`yard-nav__item${constructionOpen ? " is-active" : ""}`} type="button" aria-pressed={constructionOpen} onClick={() => setConstructionOpen(open => !open)}>
+          <span aria-hidden="true">🏗️</span><small>{constructionOpen ? "Закрыть стройку" : "Стройка"}</small>
+        </button>
+      </nav>
     </div></main>;
   }
 
