@@ -90,3 +90,10 @@
 - Read-only Render settings: API на `feature/game-foundation`, autoDeploy при коммите, Free, health check `/health`; Static Site на `feature/game-foundation`; bot на `feature/telegram-bot-start`.
 - Git compare `e9d5d6f...2dc543a` показал, что после API deploy backend-файлы не менялись, изменения были только в документации и client. API не требует redeploy только ради совпадения SHA с общим HEAD.
 - Осталось проверить /ready и реальный create/restore flow.
+
+
+## 2026-12-28 — Readiness и логи API
+- Проверены настройки API в Render: live, Free, правильная feature-ветка, автодеплой включён, health check `/health`.
+- Проверены Render app/request logs: /health 200; в доступном периоде не найдено запросов /ready, /api/player/bootstrap и POST /api/districts.
+- Попытка прямой проверки /ready не удалась из-за ограничений сетевого доступа инструментария (DNS недоступен). Не интерпретировать это как отказ сервера.
+- PostgreSQL connection и persistence остаются непроверенными; не делались POST-запросы, изменения БД или сервисов.

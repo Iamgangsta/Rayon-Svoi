@@ -51,3 +51,12 @@
 - Сравнение `e9d5d6f...2dc543a` показало изменения только в CHANGELOG/PROJECT_STATUS и client-файлах; `server/**` не менялся. Следовательно, API deploy `e9d5d6f` содержит актуальный backend-код на момент ревизии. Первоначальная формулировка о том, что backend deploy отстаёт, была слишком широкой и исправлена.
 - Static Site также настроен на `feature/game-foundation` с autoDeploy при коммите; bot — на `feature/telegram-bot-start` с autoDeploy.
 - Фактическая проверка `/ready` всё ещё нужна: Render service config и /health 200 не доказывают DB readiness.
+
+
+## Проверка PostgreSQL readiness — 2026-12-28 (read-only)
+- Render API service settings подтверждены: сервис live/не suspended, branch `feature/game-foundation`, autoDeploy при коммите, Free plan, health check `/health`; секретные env значения не читались.
+- В текущем окне Render app logs подтверждены регулярные GET `/health` → 200. Запросов `/ready` в доступных request logs не найдено.
+- Прямой HTTP запрос к `/ready` из текущего инструментария выполнить не удалось: веб-доступ к адресу API недоступен, а контейнер не имеет DNS/network доступа. Поэтому состояние PostgreSQL по факту не подтверждено.
+- В API request logs не найдено запросов `/api/player/bootstrap` или `POST /api/districts` в доступном окне. Следовательно, запись района и повторное восстановление через живой API не подтверждены.
+- Никаких POST запросов, миграций, записей или изменений пользовательских данных не выполнялось.
+- Следующий безопасный шаг — получить успешный `GET /ready` и провести тест create/restore через Telegram Mini App с тестовым районом; до этого не объявлять persistence проверенным.

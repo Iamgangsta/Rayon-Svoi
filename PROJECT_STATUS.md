@@ -255,3 +255,10 @@ API соответствует контракту клиента: bootstrap во
 - Read-only настройки Render подтвердили API branch `feature/game-foundation`, autoDeploy on commit, Free plan, health check `/health`.
 - Сравнение API deploy commit `e9d5d6f` с HEAD `2dc543a` показало, что после deploy менялись только документация и client-файлы; `server/**` не менялся. API deploy содержит актуальный backend-код, повторный deploy только ради синхронизации SHA не нужен.
 - `/health` 200 подтверждён логами; `/ready` и end-to-end PostgreSQL flow всё ещё требуют проверки.
+
+
+### Readiness / PostgreSQL — 2026-12-28
+- Render API service settings: live, branch `feature/game-foundation`, autoDeploy on commit, Free, health check `/health`.
+- App logs показывают GET `/health` 200. Request logs не содержат обращений к `/ready`, bootstrap или create district в доступном окне.
+- Прямой запрос к API из среды проверки невозможен из-за отсутствия сетевого/DNS доступа; PostgreSQL readiness и create/restore остаются непроверенными.
+- Никаких записей в БД и изменений сервисов не выполнялось.
