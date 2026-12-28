@@ -191,3 +191,9 @@
 - Server checks: run `52336016932`, job `test`, шаги `pip install -r requirements.txt` и `pytest -q` — success.
 - Оба check-run имеют conclusion `success`; это CI-сборка клиента и unit-тесты backend, не end-to-end тест Telegram/Render.
 - PR #20 остаётся Draft; по текущему состоянию GitHub PR clean/mergeable, но merge не выполнялся.
+
+
+## 2026-12-28 — Backend hardening
+- Исправлена обработка отсутствующего пула PostgreSQL: API теперь корректно отвечает HTTP 503 вместо необработанного RuntimeError.
+- Добавлен unit test на этот сценарий.
+- Подтверждены успешные CI runs для предыдущего PR head: client `52336411619`, server `52336411779`. CI для последующих изменений ожидает повторной проверки.
