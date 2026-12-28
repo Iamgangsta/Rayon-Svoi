@@ -1,5 +1,30 @@
 # Журнал работ — РАЙОН: СВОИ
 
+## 2026-12-28 — первая реализация Splash Screen №1
+
+### Добавлено в `feature/game-foundation`
+- `client/package.json` — React 18, TypeScript, Vite; команды dev/build/preview.
+- `client/index.html` — HTML-точка входа, мобильный viewport, русский язык.
+- `client/tsconfig.json` и `client/vite.config.ts` — конфигурация TypeScript/Vite.
+- `client/src/main.tsx` — запуск React-приложения.
+- `client/src/App.tsx` — загрузка оригинального `/art/splash-screen.webp`, плавное появление, индикатор загрузки, обработка ошибки и повторная загрузка.
+- `client/src/styles.css` — адаптивное отображение с `object-fit: contain`, safe-area и поддержкой reduced motion.
+- `.github/workflows/client-build.yml` — CI-сборка клиента на Node.js 20.
+
+### Ограничения и непроверенное
+- Реализация показывает заставку, но пока не переходит к созданию района или загрузке сохранённого района.
+- Telegram WebApp SDK и проверка initData не подключены.
+- Backend и база данных не подключены.
+- CI workflow добавлен, но результат GitHub Actions ещё не проверен.
+- Визуальный просмотр в реальном Telegram на iOS/Android не выполнялся.
+- Принудительная блокировка ориентации не включена; поддержка зависит от Telegram WebView/браузера и будет проверяться отдельно.
+
+### Следующие действия
+1. Проверить CI build.
+2. Исправить замечания сборки.
+3. Проверить отображение на мобильных экранах и внутри Telegram Mini App.
+4. Реализовать переход после splash screen.
+
 ## 2026-12-28 — оригинал заставки загружен в GitHub
 
 ### Файл
