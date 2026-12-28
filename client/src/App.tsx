@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 
 const SPLASH_IMAGE = "/art/splash-screen.webp";
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/+$/, "");
 
 type Screen = "splash" | "checking" | "create" | "resume" | "error" | "telegram";
 type District = { id: string; name: string };
@@ -50,7 +51,7 @@ export default function App() {
   async function loadPlayer(initData: string) {
     setScreen("checking");
     try {
-      const response = await fetch("/api/player/bootstrap", {
+      const response = await fetch(`${API_BASE_URL}/api/player/bootstrap`, {
         headers: { "X-Telegram-Init-Data": initData }
       });
       if (!response.ok) throw new Error(response.status === 503
@@ -84,7 +85,7 @@ export default function App() {
     setBusy(true);
     setMessage("");
     try {
-      const response = await fetch("/api/districts", {
+      const response = await fetch(`${API_BASE_URL}/api/districts`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
