@@ -89,7 +89,10 @@ body{background:#101018}
 
 
 /* Combined construction plot presentation */
-.yard-nav{grid-template-columns:minmax(110px,180px);left:50%;right:auto;transform:translateX(-50%);width:max-content;min-width:132px}
+.yard-nav{grid-template-columns:minmax(86px,112px);left:max(12px,env(safe-area-inset-left));right:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:none;width:max-content;min-width:0;padding:5px;border-radius:12px;gap:0}
+.yard-nav__item{min-height:38px;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:7px;padding:5px 9px}
+.yard-nav__item span{font-size:17px}
+.yard-nav__item small{font-size:10px}
 .yard-build-slot{transition:fill .2s ease,stroke .2s ease,stroke-width .2s ease}
 .yard-screen.is-construction .yard-build-slot{fill:rgba(255,244,211,.10);stroke:rgba(255,235,177,.88);stroke-width:2.6;filter:drop-shadow(0 1px 3px rgba(67,49,22,.55))}
 .yard-screen.is-construction .yard-nav__item{border-color:rgba(225,178,103,.75);background:linear-gradient(180deg,rgba(194,139,66,.32),rgba(194,139,66,.12));color:#ffe0a9}
