@@ -1,4 +1,4 @@
-import { Bot, InlineKeyboard, Keyboard } from "grammy";
+import { Bot, InlineKeyboard } from "grammy";
 
 const token = process.env.BOT_TOKEN;
 const miniAppUrl = process.env.MINI_APP_URL?.trim();
