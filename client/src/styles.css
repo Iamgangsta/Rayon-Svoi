@@ -142,3 +142,15 @@ body{background:#101018}
 .yard-build-cell.is-occupied .yard-build-slot__corners{stroke:rgba(211,229,193,.92)}
 .yard-building-count{position:absolute;z-index:3;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));padding:7px 11px;border:1px solid rgba(224,184,126,.38);border-radius:9px;background:rgba(12,14,18,.78);color:#f2dfbd;font-size:11px;font-weight:800}
 .yard-construction-error{position:absolute;z-index:4;right:12px;bottom:76px;max-width:min(320px,70vw);padding:8px 11px;border:1px solid rgba(210,133,105,.6);border-radius:8px;background:rgba(35,19,17,.9);color:#ffd2c3;font-size:11px}
+
+/* Construction mode: clear, larger strategy-game plots with a strong two-state hierarchy. */
+.yard-build-cell{opacity:.9;transition:opacity .2s ease}
+.yard-build-slot{fill:rgba(35,47,38,.10)!important;stroke:rgba(255,255,245,.56)!important;stroke-width:1.6!important;filter:drop-shadow(0 2px 3px rgba(20,25,22,.58))}
+.yard-build-slot__inner{fill:rgba(246,199,119,.035)!important;stroke:rgba(255,225,171,.72)!important;stroke-width:1!important;stroke-dasharray:4 4!important}
+.yard-build-slot__corners{stroke:rgba(255,229,177,.98)!important;stroke-width:2.4!important;filter:drop-shadow(0 0 3px rgba(255,190,75,.65))}
+.yard-build-spark{opacity:.5}
+.yard-screen.is-construction .yard-build-cell{opacity:1}
+.yard-screen.is-construction .yard-build-slot{fill:rgba(255,202,105,.20)!important;stroke:#fff0c7!important;stroke-width:2.8!important;filter:drop-shadow(0 0 7px rgba(255,187,78,.95))}
+.yard-screen.is-construction .yard-build-slot__inner{fill:rgba(255,218,148,.16)!important;stroke:#ffe3a8!important;stroke-width:1.5!important;stroke-dasharray:3 3!important}
+.yard-screen.is-construction .yard-build-slot__corners{stroke:#fff2cf!important;stroke-width:3.2!important;filter:drop-shadow(0 0 6px rgba(255,187,78,1))}
+.yard-screen.is-construction .yard-build-spark{opacity:1}
