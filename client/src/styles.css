@@ -192,3 +192,13 @@ body{background:#101018}
 .yard-build-cell.is-occupied .yard-build-ground-detail{fill:#84915c;stroke:#a8b27b}
 .yard-build-cell.is-occupied .yard-build-fence-front{stroke:#9b7847}
 @media(prefers-reduced-motion:reduce){.yard-build-cell{filter:none}}
+
+/* Timber fence rails with a dark bevel, warm wood face and lit upper edge. */
+.yard-build-fence{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.yard-build-rail-shadow{stroke:#2a1a10;stroke-width:11;filter:drop-shadow(0 2px 2px rgba(0,0,0,.8))}
+.yard-build-rail{stroke:#9b612e;stroke-width:7.5}
+.yard-build-rail-highlight{stroke:#e0aa61;stroke-width:2;opacity:.95}
+.yard-build-rail-lower{stroke:#5a371d;stroke-width:2.5;opacity:.95}
+.yard-build-cell.is-occupied .yard-build-rail{stroke:#8b6a43}
+.yard-screen.is-construction .yard-build-rail{stroke:#c58a43;stroke-width:8.5}
+.yard-screen.is-construction .yard-build-rail-highlight{stroke:#ffe0a0;stroke-width:2.6;filter:drop-shadow(0 0 3px rgba(255,190,75,.9))}
