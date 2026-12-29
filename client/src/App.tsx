@@ -182,8 +182,26 @@ export default function App() {
               <polygon className="yard-build-ground-shadow" points={slotPolygon(slot.corners)} />
               <polygon className="yard-build-ground" points={slotPolygon(slot.corners)} />
               <polygon className="yard-build-ground-detail" points={slotPolygon(slot.corners, 0.12)} />
-              <polygon className="yard-build-fence-back" points={slotPolygon(slot.corners, 0.035)} />
-              <polygon className="yard-build-fence-front" points={slotPolygon(slot.corners, 0.035)} />
+              <g className="yard-build-fence">
+                {[[x1,y1,x2,y2],[x2,y2,x3,y3],[x3,y3,x4,y4],[x4,y4,x1,y1]].map(([ax,ay,bx,by], edge) => {
+                  const dx = bx - ax;
+                  const dy = by - ay;
+                  const length = Math.hypot(dx, dy) || 1;
+                  const nx = -dy / length;
+                  const ny = dx / length;
+                  const inset = edge === 0 || edge === 1 ? 2 : -2;
+                  const sx = nx * inset;
+                  const sy = ny * inset;
+                  return (
+                    <g key={edge}>
+                      <path className="yard-build-rail-shadow" d={`M ${ax+sx} ${ay+sy} L ${bx+sx} ${by+sy}`} />
+                      <path className="yard-build-rail" d={`M ${ax+sx} ${ay+sy} L ${bx+sx} ${by+sy}`} />
+                      <path className="yard-build-rail-highlight" d={`M ${ax+sx-nx*2} ${ay+sy-ny*2} L ${bx+sx-nx*2} ${by+sy-ny*2}`} />
+                      <path className="yard-build-rail-lower" d={`M ${ax+sx+nx*5} ${ay+sy+ny*5} L ${bx+sx+nx*5} ${by+sy+ny*5}`} />
+                    </g>
+                  );
+                })}
+              </g>
               {[ [x1,y1],[x2,y2],[x3,y3],[x4,y4] ].map(([x,y],i) => (
                 <g key={i}>
                   <circle className="yard-build-post-shadow" cx={x} cy={y} r="5.2" />
