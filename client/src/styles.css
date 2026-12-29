@@ -213,3 +213,15 @@ body{background:#101018}
 .yard-build-rail-highlight{opacity:.72}
 .yard-screen.is-construction .yard-build-ground-detail{opacity:.88}
 .yard-screen.is-construction .yard-build-spark{filter:drop-shadow(0 0 5px #ffba45)}
+
+
+/* Integrated courtyard plots: quiet ground marks by default, dimensional worksite only in build mode. */
+.yard-build-cell{filter:none;}
+.yard-build-footprint{fill:rgba(93,76,52,.045);stroke:rgba(71,62,47,.34);stroke-width:1.05;stroke-linejoin:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 1px 1px rgba(244,231,199,.24));transition:fill .22s ease,stroke .22s ease,stroke-width .22s ease,filter .22s ease;}
+.yard-build-details{opacity:0;pointer-events:none;transition:opacity .22s ease;}
+.yard-screen.is-construction .yard-build-footprint{fill:rgba(194,139,73,.11);stroke:rgba(235,192,126,.72);stroke-width:1.5;filter:drop-shadow(0 1px 2px rgba(25,20,13,.5));}
+.yard-screen.is-construction .yard-build-details{opacity:1;}
+.yard-build-cell.is-occupied .yard-build-footprint{fill:rgba(77,103,67,.16);stroke:rgba(128,151,107,.58);}
+.yard-build-cell.is-occupied .yard-build-details{opacity:1;}
+.yard-screen.is-construction .yard-build-cell.is-occupied .yard-build-footprint{fill:rgba(77,103,67,.22);stroke:rgba(183,204,151,.8);}
+@media(prefers-reduced-motion:reduce){.yard-build-footprint,.yard-build-details{transition:none;}}
