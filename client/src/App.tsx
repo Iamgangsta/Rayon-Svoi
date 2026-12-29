@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { CONSTRUCTION_SLOTS, slotCornerMarks, slotPolygon } from "./constructionSlots";
+import { CONSTRUCTION_SLOTS, slotPolygon } from "./constructionSlots";
 
 const SPLASH_IMAGE = "/art/splash-screen.webp";
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/+$/, "");
@@ -190,6 +190,8 @@ export default function App() {
           const cy = (y1+y2+y3+y4)/4;
           return (
             <g className={`yard-build-cell${placedBuildings[slot.id] ? " is-occupied" : ""}`} data-slot-id={slot.id} key={slot.id}>
+              <polygon className="yard-build-footprint" points={slotPolygon(slot.corners, 0.035)} />
+              <g className="yard-build-details">
               <polygon className="yard-build-ground-shadow" points={slotPolygon(slot.corners)} />
               <polygon className="yard-build-ground" points={slotPolygon(slot.corners)} />
               <polygon className="yard-build-ground-detail" points={slotPolygon(slot.corners, 0.12)} />
@@ -231,6 +233,7 @@ export default function App() {
               </g>
               <path className="yard-build-lantern-glow" d={`M ${cx-31} ${cy-12} q 0 -7 5 -7 q 5 0 5 7`} />
               <circle className="yard-build-spark" cx={slot.spark[0]} cy={slot.spark[1]} r="2.1" />
+              </g>
             </g>
           );
         })}
