@@ -180,3 +180,88 @@ async def create_district(
                     status_code=409, detail="Район уже создан."
                 ) from exc
     return {"district": {"id": str(row["id"]), "name": row["name"]}}
+
+
+# The registry is deliberately data-driven: future updates can add slots without
+# changing the API contract. Slot IDs must match the client's constructionSlots.ts.
+CONSTRUCTION_SLOT_IDS = {f"plot-{index:02d}" for index in range(1, 7)}
+BUILDING_TYPES = {"kiosk", "shop", "workshop", "garage", "cafe", "clubhouse"}
+
+
+class ConstructionPlace(BaseModel):
+    slot_id: str = Field(pattern=r"^plot-[0-9]{2,}$")
+    building_type: str = Field(min_length=2, max_length=40)
+
+
+@app.get("/api/districts/{district_id}/construction")
+async def get_construction(
+    district_id: UUID,
+    user: TelegramUser = Depends(authenticated_user),
+    pool: asyncpg.Pool = Depends(require_pool),
+):
+    async with pool.acquire() as connection:
+        district = await connection.fetchrow(
+            """
+            SELECT d.id FROM districts d
+            JOIN players p ON p.id = d.player_id
+            WHERE d.id = $1 AND p.telegram_user_id = $2
+            """,
+            district_id, user.id,
+        )
+        if district is None:
+            raise HTTPException(status_code=404, detail="Район не найден.")
+        rows = await connection.fetch(
+            """
+            SELECT slot_id, building_type, status, placed_at
+            FROM district_buildings
+            WHERE district_id = $1
+            ORDER BY slot_id
+            """,
+            district_id,
+        )
+    return {"buildings": [
+        {"slot_id": row["slot_id"], "building_type": row["building_type"],
+         "status": row["status"], "placed_at": row["placed_at"].isoformat()}
+        for row in rows
+    ]}
+
+
+@app.post("/api/districts/{district_id}/construction", status_code=status.HTTP_201_CREATED)
+async def place_building(
+    district_id: UUID,
+    payload: ConstructionPlace,
+    user: TelegramUser = Depends(authenticated_user),
+    pool: asyncpg.Pool = Depends(require_pool),
+):
+    if payload.slot_id not in CONSTRUCTION_SLOT_IDS:
+        raise HTTPException(status_code=400, detail="Неизвестная строительная площадка.")
+    if payload.building_type not in BUILDING_TYPES:
+        raise HTTPException(status_code=400, detail="Неизвестный тип здания.")
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            district = await connection.fetchrow(
+                """
+                SELECT d.id FROM districts d
+                JOIN players p ON p.id = d.player_id
+                WHERE d.id = $1 AND p.telegram_user_id = $2
+                FOR UPDATE OF d
+                """,
+                district_id, user.id,
+            )
+            if district is None:
+                raise HTTPException(status_code=404, detail="Район не найден.")
+            try:
+                row = await connection.fetchrow(
+                    """
+                    INSERT INTO district_buildings (district_id, slot_id, building_type)
+                    VALUES ($1, $2, $3)
+                    RETURNING slot_id, building_type, status, placed_at
+                    """,
+                    district_id, payload.slot_id, payload.building_type,
+                )
+            except asyncpg.UniqueViolationError as exc:
+                raise HTTPException(status_code=409, detail="Эта площадка уже занята.") from exc
+    return {"building": {
+        "slot_id": row["slot_id"], "building_type": row["building_type"],
+        "status": row["status"], "placed_at": row["placed_at"].isoformat()
+    }}
