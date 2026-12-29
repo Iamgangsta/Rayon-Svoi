@@ -173,15 +173,38 @@ export default function App() {
     return <main className={`yard-screen${constructionOpen ? " is-construction" : ""}`}><div className="yard-scene">
       <img className="yard-scene__art" src="/art/yard-background.webp" alt="Игровой двор района" />
       <svg className="yard-build-slots" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        {CONSTRUCTION_SLOTS.map((slot) => (
-          <g className={`yard-build-cell${placedBuildings[slot.id] ? " is-occupied" : ""}`} data-slot-id={slot.id} key={slot.id}>
-            <polygon className="yard-build-slot" points={slotPolygon(slot.corners)} />
-            <polygon className="yard-build-slot__inner" points={slotPolygon(slot.corners, 0.14)} />
-            <path className="yard-build-slot__corners" d={slotCornerMarks(slot.corners)} />
-            <circle className="yard-build-spark" cx={slot.spark[0]} cy={slot.spark[1]} r="2.1" />
-            <circle className="yard-build-spark yard-build-spark--second" cx={slot.secondarySpark[0]} cy={slot.secondarySpark[1]} r="1.5" />
-          </g>
-        ))}
+        {CONSTRUCTION_SLOTS.map((slot) => {
+          const [x1,y1,x2,y2,x3,y3,x4,y4] = slot.corners;
+          const cx = (x1+x2+x3+x4)/4;
+          const cy = (y1+y2+y3+y4)/4;
+          return (
+            <g className={`yard-build-cell${placedBuildings[slot.id] ? " is-occupied" : ""}`} data-slot-id={slot.id} key={slot.id}>
+              <polygon className="yard-build-ground-shadow" points={slotPolygon(slot.corners)} />
+              <polygon className="yard-build-ground" points={slotPolygon(slot.corners)} />
+              <polygon className="yard-build-ground-detail" points={slotPolygon(slot.corners, 0.12)} />
+              <polygon className="yard-build-fence-back" points={slotPolygon(slot.corners, 0.035)} />
+              <polygon className="yard-build-fence-front" points={slotPolygon(slot.corners, 0.035)} />
+              {[ [x1,y1],[x2,y2],[x3,y3],[x4,y4] ].map(([x,y],i) => (
+                <g key={i}>
+                  <circle className="yard-build-post-shadow" cx={x} cy={y} r="5.2" />
+                  <circle className="yard-build-post" cx={x} cy={y} r="3.7" />
+                  <circle className="yard-build-post-cap" cx={x} cy={y-1} r="1.35" />
+                </g>
+              ))}
+              <g className="yard-build-materials" transform={`translate(${cx} ${cy})`}>
+                <rect className="yard-build-crate-shadow" x="-22" y="1" width="17" height="13" rx="1.5" />
+                <rect className="yard-build-crate" x="-23" y="-2" width="17" height="13" rx="1.5" />
+                <path className="yard-build-crate-mark" d="M-20 1 L-9 8 M-9 1 L-20 8" />
+                <path className="yard-build-planks-shadow" d="M3 9 l22 -5 3 4 -22 5z M1 3 l22 -5 3 4 -22 5z" />
+                <path className="yard-build-planks" d="M2 7 l22 -5 3 3 -22 5z M0 1 l22 -5 3 3 -22 5z" />
+                <path className="yard-build-plank-grain" d="M5 3 l15 -3 M7 9 l14 -3" />
+                <path className="yard-build-tool" d="M-1 -13 l7 10 M-4 -14 l7 -3 3 5 -7 3z" />
+              </g>
+              <path className="yard-build-lantern-glow" d={`M ${cx-31} ${cy-12} q 0 -7 5 -7 q 5 0 5 7`} />
+              <circle className="yard-build-spark" cx={slot.spark[0]} cy={slot.spark[1]} r="2.1" />
+            </g>
+          );
+        })}
       </svg>
       <div className="yard-scene__shade" />
       <header className="yard-topbar">
