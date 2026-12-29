@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { CONSTRUCTION_SLOTS, slotCornerMarks, slotPolygon } from "./constructionSlots";
 
 const SPLASH_IMAGE = "/art/splash-screen.webp";
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/+$/, "");
@@ -148,48 +149,15 @@ export default function App() {
     return <main className={`yard-screen${constructionOpen ? " is-construction" : ""}`}><div className="yard-scene">
       <img className="yard-scene__art" src="/art/yard-background.webp" alt="Игровой двор района" />
       <svg className="yard-build-slots" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <g className="yard-build-cell" data-slot-id="plot-01">
-          <polygon className="yard-build-slot" points="278,300 320,294 326,329 284,335" />
-          <polygon className="yard-build-slot__inner" points="284,303 317,298 321,326 287,331" />
-          <path className="yard-build-slot__corners" d="M 278 300 l 8 0 M 320 294 l 0 8 M 326 329 l -8 0 M 284 335 l 0 -8" />
-          <circle className="yard-build-spark" cx="302" cy="314" r="2.1" />
-          <circle className="yard-build-spark yard-build-spark--second" cx="314" cy="324" r="1.5" />
-        </g>
-        <g className="yard-build-cell" data-slot-id="plot-02">
-          <polygon className="yard-build-slot" points="330,292 372,286 378,321 336,327" />
-          <polygon className="yard-build-slot__inner" points="336,295 369,290 373,318 339,323" />
-          <path className="yard-build-slot__corners" d="M 330 292 l 8 0 M 372 286 l 0 8 M 378 321 l -8 0 M 336 327 l 0 -8" />
-          <circle className="yard-build-spark" cx="354" cy="306" r="2.1" />
-          <circle className="yard-build-spark yard-build-spark--second" cx="366" cy="316" r="1.5" />
-        </g>
-        <g className="yard-build-cell" data-slot-id="plot-03">
-          <polygon className="yard-build-slot" points="382,284 424,278 430,313 388,319" />
-          <polygon className="yard-build-slot__inner" points="388,287 421,282 425,310 391,315" />
-          <path className="yard-build-slot__corners" d="M 382 284 l 8 0 M 424 278 l 0 8 M 430 313 l -8 0 M 388 319 l 0 -8" />
-          <circle className="yard-build-spark" cx="406" cy="298" r="2.1" />
-          <circle className="yard-build-spark yard-build-spark--second" cx="418" cy="308" r="1.5" />
-        </g>
-        <g className="yard-build-cell" data-slot-id="plot-04">
-          <polygon className="yard-build-slot" points="850,313 892,307 898,342 856,348" />
-          <polygon className="yard-build-slot__inner" points="856,316 889,311 893,339 859,344" />
-          <path className="yard-build-slot__corners" d="M 850 313 l 8 0 M 892 307 l 0 8 M 898 342 l -8 0 M 856 348 l 0 -8" />
-          <circle className="yard-build-spark" cx="874" cy="327" r="2.1" />
-          <circle className="yard-build-spark yard-build-spark--second" cx="886" cy="337" r="1.5" />
-        </g>
-        <g className="yard-build-cell" data-slot-id="plot-05">
-          <polygon className="yard-build-slot" points="902,305 944,299 950,334 908,340" />
-          <polygon className="yard-build-slot__inner" points="908,308 941,303 945,331 911,336" />
-          <path className="yard-build-slot__corners" d="M 902 305 l 8 0 M 944 299 l 0 8 M 950 334 l -8 0 M 908 340 l 0 -8" />
-          <circle className="yard-build-spark" cx="926" cy="319" r="2.1" />
-          <circle className="yard-build-spark yard-build-spark--second" cx="938" cy="329" r="1.5" />
-        </g>
-        <g className="yard-build-cell" data-slot-id="plot-06">
-          <polygon className="yard-build-slot" points="954,297 996,291 1002,326 960,332" />
-          <polygon className="yard-build-slot__inner" points="960,300 993,295 997,323 963,328" />
-          <path className="yard-build-slot__corners" d="M 954 297 l 8 0 M 996 291 l 0 8 M 1002 326 l -8 0 M 960 332 l 0 -8" />
-          <circle className="yard-build-spark" cx="978" cy="311" r="2.1" />
-          <circle className="yard-build-spark yard-build-spark--second" cx="990" cy="321" r="1.5" />
-        </g>
+        {CONSTRUCTION_SLOTS.map((slot) => (
+          <g className="yard-build-cell" data-slot-id={slot.id} key={slot.id}>
+            <polygon className="yard-build-slot" points={slotPolygon(slot.corners)} />
+            <polygon className="yard-build-slot__inner" points={slotPolygon(slot.corners, 0.14)} />
+            <path className="yard-build-slot__corners" d={slotCornerMarks(slot.corners)} />
+            <circle className="yard-build-spark" cx={slot.spark[0]} cy={slot.spark[1]} r="2.1" />
+            <circle className="yard-build-spark yard-build-spark--second" cx={slot.secondarySpark[0]} cy={slot.secondarySpark[1]} r="1.5" />
+          </g>
+        ))}
       </svg>
       <div className="yard-scene__shade" />
       <header className="yard-topbar">
