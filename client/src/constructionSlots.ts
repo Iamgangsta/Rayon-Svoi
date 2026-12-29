@@ -11,12 +11,12 @@ export type ConstructionSlot = {
 
 // Three substantial building pads beside each residential wing; the central monument plaza stays open.
 export const CONSTRUCTION_SLOTS: readonly ConstructionSlot[] = [
-  { id: "plot-01", corners: [198,320,278,306,291,375,211,391], spark: [244,347], secondarySpark: [267,369], zone: "west", size: "large", allowedBuildingTypes: ["kiosk", "shop", "workshop"] },
-  { id: "plot-02", corners: [286,305,366,291,379,360,299,376], spark: [332,332], secondarySpark: [355,354], zone: "west", size: "large", allowedBuildingTypes: ["kiosk", "shop", "workshop"] },
-  { id: "plot-03", corners: [374,290,454,276,467,345,387,361], spark: [420,317], secondarySpark: [443,339], zone: "west", size: "large", allowedBuildingTypes: ["kiosk", "shop", "workshop"] },
-  { id: "plot-04", corners: [813,330,893,316,906,385,826,401], spark: [859,357], secondarySpark: [882,379], zone: "east", size: "large", allowedBuildingTypes: ["kiosk", "shop", "workshop"] },
-  { id: "plot-05", corners: [901,315,981,301,994,370,914,386], spark: [947,342], secondarySpark: [970,364], zone: "east", size: "large", allowedBuildingTypes: ["kiosk", "shop", "workshop"] },
-  { id: "plot-06", corners: [989,300,1069,286,1082,355,1002,371], spark: [1035,327], secondarySpark: [1058,349], zone: "east", size: "large", allowedBuildingTypes: ["kiosk", "shop", "workshop"] }
+  { id: "plot-01", corners: [276,352,342,343,350,377,284,386], spark: [313,364], secondarySpark: [330,376], zone: "west", size: "large", allowedBuildingTypes: ["kiosk", "shop", "workshop"] },
+  { id: "plot-02", corners: [168,399,270,382,284,430,182,449], spark: [226,416], secondarySpark: [253,436], zone: "west", size: "large", allowedBuildingTypes: ["kiosk", "shop", "workshop"] },
+  { id: "plot-03", corners: [34,478,194,451,214,523,52,552], spark: [123,499], secondarySpark: [175,527], zone: "west", size: "large", allowedBuildingTypes: ["kiosk", "shop", "workshop"] },
+  { id: "plot-04", corners: [938,352,1004,343,1002,377,936,386], spark: [970,364], secondarySpark: [949,376], zone: "east", size: "large", allowedBuildingTypes: ["kiosk", "shop", "workshop"] },
+  { id: "plot-05", corners: [1010,399,1112,382,1098,449,996,430], spark: [1060,416], secondarySpark: [1033,436], zone: "east", size: "large", allowedBuildingTypes: ["kiosk", "shop", "workshop"] },
+  { id: "plot-06", corners: [1086,478,1246,451,1228,552,1068,523], spark: [1165,499], secondarySpark: [1113,527], zone: "east", size: "large", allowedBuildingTypes: ["kiosk", "shop", "workshop"] }
 ];
 
 export function slotPolygon(corners: ConstructionSlot["corners"], inset = 0): string {
