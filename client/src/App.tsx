@@ -8,6 +8,8 @@ type Screen = "splash" | "rotate" | "checking" | "create" | "resume" | "error" |
 type District = { id: string; name: string };
 
 type BootstrapResponse = { district: District | null };
+type PlacedBuilding = { slot_id: string; building_type: string; status: "placed" | "building" | "complete"; placed_at: string };
+type ConstructionResponse = { buildings: PlacedBuilding[] };
 
 declare global {
   interface Window {
@@ -37,6 +39,8 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [constructionOpen, setConstructionOpen] = useState(false);
+  const [placedBuildings, setPlacedBuildings] = useState<Record<string, PlacedBuilding>>({});
+  const [constructionLoadError, setConstructionLoadError] = useState("");
   const bootstrapStarted = useRef(false);
 
   useEffect(() => {
@@ -88,6 +92,26 @@ export default function App() {
       window.removeEventListener("orientationchange", onOrientationChange);
     };
   }, [screen]);
+
+  useEffect(() => {
+    if (!district) return;
+    const initData = window.Telegram?.WebApp?.initData;
+    if (!initData) return;
+    const controller = new AbortController();
+    void fetch(`${API_BASE_URL}/api/districts/${encodeURIComponent(district.id)}/construction`, {
+      headers: { "X-Telegram-Init-Data": initData }, signal: controller.signal
+    }).then(async response => {
+      if (!response.ok) throw new Error("Не удалось загрузить постройки района.");
+      return await response.json() as ConstructionResponse;
+    }).then(data => {
+      setPlacedBuildings(Object.fromEntries(data.buildings.map(building => [building.slot_id, building])));
+      setConstructionLoadError("");
+    }).catch(error => {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      setConstructionLoadError(error instanceof Error ? error.message : "Ошибка загрузки построек.");
+    });
+    return () => controller.abort();
+  }, [district]);
 
   async function loadPlayer(initData: string) {
     setScreen("checking");
@@ -150,7 +174,7 @@ export default function App() {
       <img className="yard-scene__art" src="/art/yard-background.webp" alt="Игровой двор района" />
       <svg className="yard-build-slots" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         {CONSTRUCTION_SLOTS.map((slot) => (
-          <g className="yard-build-cell" data-slot-id={slot.id} key={slot.id}>
+          <g className={`yard-build-cell${placedBuildings[slot.id] ? " is-occupied" : ""}`} data-slot-id={slot.id} key={slot.id}>
             <polygon className="yard-build-slot" points={slotPolygon(slot.corners)} />
             <polygon className="yard-build-slot__inner" points={slotPolygon(slot.corners, 0.14)} />
             <path className="yard-build-slot__corners" d={slotCornerMarks(slot.corners)} />
@@ -161,7 +185,7 @@ export default function App() {
       </svg>
       <div className="yard-scene__shade" />
       <header className="yard-topbar">
-        <div className="yard-district"><small>ТВОЙ РАЙОН</small><strong>{district.name}</strong></div>
+        <div className="yard-district"><small>ТВОЙ РАЙОН</small><strong>{district.name}</strong></div>\n        <div className="yard-building-count" aria-live="polite">Зданий: {Object.keys(placedBuildings).length}</div>
       </header>
       <nav className="yard-nav" aria-label="Игровое меню">
         <button className={`yard-nav__item${constructionOpen ? " is-active" : ""}`} type="button" aria-pressed={constructionOpen} onClick={() => setConstructionOpen(open => !open)}>
