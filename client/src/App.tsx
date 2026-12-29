@@ -173,6 +173,17 @@ export default function App() {
     return <main className={`yard-screen${constructionOpen ? " is-construction" : ""}`}><div className="yard-scene">
       <img className="yard-scene__art" src="/art/yard-background.webp" alt="Игровой двор района" />
       <svg className="yard-build-slots" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="yard-earth" x1="0" y1="0" x2="0.15" y2="1">
+            <stop offset="0" stopColor="#b88955" />
+            <stop offset="0.48" stopColor="#95683e" />
+            <stop offset="1" stopColor="#68472f" />
+          </linearGradient>
+          <linearGradient id="yard-earth-inset" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#d2a16a" stopOpacity=".72" />
+            <stop offset="1" stopColor="#795033" stopOpacity=".34" />
+          </linearGradient>
+        </defs>
         {CONSTRUCTION_SLOTS.map((slot) => {
           const [x1,y1,x2,y2,x3,y3,x4,y4] = slot.corners;
           const cx = (x1+x2+x3+x4)/4;
