@@ -59,7 +59,7 @@ body{background:#101018}
 .yard-screen{position:relative;width:100vw;height:100dvh;min-height:100svh;overflow:hidden;background:#a9d2ee;color:#fff}
 .yard-scene{position:relative;width:100%;height:100%;min-height:100svh;overflow:hidden;background:#b8c5a5}
 .yard-scene::before{content:"";position:absolute;inset:-18px;background:url("/art/yard-background.webp") center/cover no-repeat;filter:blur(18px);transform:scale(1.06)}
-.yard-scene__art{position:absolute;z-index:1;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 52%;background:transparent}
+.yard-scene__art{position:absolute;z-index:1;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 50%;background:transparent}
 .yard-scene__shade{position:absolute;z-index:2;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(20,25,18,.08),transparent 24%,transparent 78%,rgba(20,25,18,.06))}
 .yard-topbar{position:absolute;z-index:3;top:max(10px,env(safe-area-inset-top));left:50%;display:flex;align-items:center;justify-content:center;transform:translateX(-50%);pointer-events:none}
 .yard-brand{display:flex;align-items:center;gap:9px;padding:7px 11px;border:1px solid rgba(222,180,119,.35);border-radius:12px;background:rgba(12,14,17,.76);backdrop-filter:blur(12px)}
@@ -122,3 +122,16 @@ body{background:#101018}
 .yard-screen.is-construction .yard-build-slot{fill:rgba(24,30,27,.34);stroke:rgba(255,224,164,.96);stroke-width:1.8}
 .yard-screen.is-construction .yard-build-slot__inner{fill:rgba(255,203,112,.12);stroke:rgba(255,225,171,.86);stroke-width:1;stroke-dasharray:2 2}
 .yard-screen.is-construction .yard-build-slot__corners{stroke:#ffe0a4;stroke-width:2.4;filter:drop-shadow(0 0 4px rgba(255,190,75,.8))}
+
+
+/* Courtyard world-space alignment: the image and plot overlay share one crop. */
+.yard-scene__art{object-position:50% 50%}
+.yard-build-slots{display:block;object-fit:cover;object-position:50% 50%;preserveAspectRatio:xMidYMid slice}
+.yard-build-cell{pointer-events:none}
+.yard-build-slot{stroke-width:1.2}
+.yard-build-slot__inner{pointer-events:none}
+@media(orientation:portrait){
+  .yard-build-slots{overflow:visible}
+  .yard-build-slot{stroke-width:1}
+  .yard-build-slot__corners{stroke-width:1.5}
+}
