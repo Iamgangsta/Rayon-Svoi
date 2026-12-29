@@ -154,3 +154,13 @@ body{background:#101018}
 .yard-screen.is-construction .yard-build-slot__inner{fill:rgba(255,218,148,.16)!important;stroke:#ffe3a8!important;stroke-width:1.5!important;stroke-dasharray:3 3!important}
 .yard-screen.is-construction .yard-build-slot__corners{stroke:#fff2cf!important;stroke-width:3.2!important;filter:drop-shadow(0 0 6px rgba(255,187,78,1))}
 .yard-screen.is-construction .yard-build-spark{opacity:1}
+
+/* Refined building pads: read as designed lots, not thin marks on the pavement. */
+.yard-build-cell{opacity:1}
+.yard-build-slot{fill:rgba(28,38,34,.34)!important;stroke:rgba(255,249,230,.78)!important;stroke-width:2!important;filter:drop-shadow(0 3px 4px rgba(24,28,23,.68))!important}
+.yard-build-slot__inner{fill:rgba(222,178,105,.10)!important;stroke:rgba(255,226,174,.82)!important;stroke-width:1.15!important;stroke-dasharray:5 4!important}
+.yard-build-slot__corners{stroke:#fff0c8!important;stroke-width:3!important;filter:drop-shadow(0 0 4px rgba(255,190,75,.8))!important}
+.yard-build-spark{opacity:.72!important}
+.yard-screen.is-construction .yard-build-slot{fill:rgba(255,190,75,.28)!important;stroke:#fff4d8!important;stroke-width:3.4!important;filter:drop-shadow(0 0 9px rgba(255,181,64,.95))!important}
+.yard-screen.is-construction .yard-build-slot__inner{fill:rgba(255,222,159,.22)!important;stroke:#fff0c9!important;stroke-width:1.7!important;stroke-dasharray:3 3!important}
+.yard-screen.is-construction .yard-build-slot__corners{stroke:#fff8e6!important;stroke-width:4!important;filter:drop-shadow(0 0 7px rgba(255,181,64,1))!important}
