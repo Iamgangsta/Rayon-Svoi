@@ -226,7 +226,8 @@ export default function App() {
       </svg>
       <div className="yard-scene__shade" />
       <header className="yard-topbar">
-        <div className="yard-district"><small>ТВОЙ РАЙОН</small><strong>{district.name}</strong></div>\n        <div className="yard-building-count" aria-live="polite">Зданий: {Object.keys(placedBuildings).length}</div>
+        <div className="yard-district"><small>ТВОЙ РАЙОН</small><strong>{district.name}</strong></div>
+        <div className="yard-building-count" aria-live="polite">Зданий: {Object.keys(placedBuildings).length}</div>
       </header>
       <nav className="yard-nav" aria-label="Игровое меню">
         <button className={`yard-nav__item${constructionOpen ? " is-active" : ""}`} type="button" aria-pressed={constructionOpen} onClick={() => setConstructionOpen(open => !open)}>
