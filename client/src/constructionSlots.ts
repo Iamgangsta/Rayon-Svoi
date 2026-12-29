@@ -10,7 +10,7 @@ export type ConstructionSlot = {
 };
 
 export const CONSTRUCTION_SLOTS: readonly ConstructionSlot[] = [
-  { id: "plot-01", corners: [278,300,320,294,326,329,284,335], spark: [302,314], secondarySpark: [314,324], zone: west, size: "small", allowedBuildingTypes: ["kiosk", "shop", "workshop"] },
+  { id: "plot-01", corners: [278,300,320,294,326,329,284,335], spark: [302,314], secondarySpark: [314,324], zone: "west", size: "small", allowedBuildingTypes: ["kiosk", "shop", "workshop"] },
   { id: "plot-02", corners: [330,292,372,286,378,321,336,327], spark: [354,306], secondarySpark: [366,316], zone: west, size: "small", allowedBuildingTypes: ["kiosk", "shop", "workshop"] },
   { id: "plot-03", corners: [382,284,424,278,430,313,388,319], spark: [406,298], secondarySpark: [418,308], zone: east, size: "small", allowedBuildingTypes: ["kiosk", "shop", "workshop"] },
   { id: "plot-04", corners: [850,313,892,307,898,342,856,348], spark: [874,327], secondarySpark: [886,337], zone: east, size: "small", allowedBuildingTypes: ["kiosk", "shop", "workshop"] },
