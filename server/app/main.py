@@ -233,7 +233,7 @@ async def place_building(
     user: TelegramUser = Depends(authenticated_user),
     pool: asyncpg.Pool = Depends(require_pool),
 ):
-    if payload.slot_id not in CONSTRUCTION_SLOT_IDS:
+    if not re.fullmatch(r"plot-[0-9]{2,}", payload.slot_id):
         raise HTTPException(status_code=400, detail="Неизвестная строительная площадка.")
     if payload.building_type not in BUILDING_TYPES:
         raise HTTPException(status_code=400, detail="Неизвестный тип здания.")
@@ -250,17 +250,17 @@ async def place_building(
             )
             if district is None:
                 raise HTTPException(status_code=404, detail="Район не найден.")
-            try:
-                row = await connection.fetchrow(
-                    """
-                    INSERT INTO district_buildings (district_id, slot_id, building_type)
-                    VALUES ($1, $2, $3)
-                    RETURNING slot_id, building_type, status, placed_at
-                    """,
-                    district_id, payload.slot_id, payload.building_type,
-                )
-            except asyncpg.UniqueViolationError as exc:
-                raise HTTPException(status_code=409, detail="Эта площадка уже занята.") from exc
+            row = await connection.fetchrow(
+                """
+                INSERT INTO district_buildings (district_id, slot_id, building_type)
+                VALUES ($1, $2, $3)
+                ON CONFLICT (district_id, slot_id) DO NOTHING
+                RETURNING slot_id, building_type, status, placed_at
+                """,
+                district_id, payload.slot_id, payload.building_type,
+            )
+            if row is None:
+                raise HTTPException(status_code=409, detail="Эта площадка уже занята.")
     return {"building": {
         "slot_id": row["slot_id"], "building_type": row["building_type"],
         "status": row["status"], "placed_at": row["placed_at"].isoformat()
