@@ -1,0 +1,34 @@
+schema_version: 1
+project:
+  name: "РАЙОН: СВОИ"
+  repository: "Iamgangsta/Rayon-Svoi"
+  working_branch: "feature/game-foundation"
+  product: "Telegram Mini App — personal district-building strategy"
+  status_source: "PROJECT_STATUS.md"
+  work_log: "docs/WORK_LOG.md"
+technology:
+  client:
+    framework: "React 18"
+    language: "TypeScript"
+    bundler: "Vite"
+  server:
+    framework: "FastAPI"
+    language: "Python"
+    database: "PostgreSQL"
+    driver: "asyncpg"
+  platform: "Telegram Mini App"
+workflow:
+  rigor: "standard"
+  approval: "user-approval-required-for-scope-or-design-changes"
+  vertical_slice: true
+  require_real_runtime_evidence_for_visual_changes: true
+  update_status_and_work_log: true
+safety:
+  protected_branches: ["main"]
+  protected_services: ["Render"]
+  deployment_requires_explicit_approval: true
+  secrets_in_repository: false
+design:
+  visual_anchor: "client/public/art/concept-main-screen.webp"
+  gdd: "docs/GAME_DESIGN_DOCUMENT.md"
+  style_bible: "docs/STYLE_BIBLE.md"
