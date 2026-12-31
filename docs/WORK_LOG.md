@@ -240,3 +240,25 @@
 ### Важные оговорки
 - Это документационное закрепление решений. Код игры, карта, каталог строительства, реальные ассеты и механика появления комплектов в этой записи не реализовывались.
 - Ветка: `feature/game-foundation`. `main`, PR и Render не изменялись.
+
+
+## 2026-12-31 — адаптация Claude Code Game Studios
+
+### Изменения в `feature/game-foundation`
+- Добавлен корневой `CLAUDE.md` с правилами проекта, границами безопасности и критериями готовности.
+- Добавлен `project.yaml` с фактическим стеком текущей основы (React/TypeScript/Vite; FastAPI/Python/asyncpg/PostgreSQL).
+- Добавлены 6 проектных ролей в `.claude/agents/`: producer, technical-director, lead-programmer, game-designer, art-director, qa-lead.
+- Добавлены 4 path-scoped правила в `.claude/rules/`: client-code, server-code, design-docs, qa-evidence.
+- Добавлены 2 workflow skills: `.claude/skills/rayon-next/SKILL.md` и `.claude/skills/rayon-qa/SKILL.md`.
+- Добавлен `docs/AI_STUDIO_WORKFLOW.md` с описанием процесса и сознательно не импортированных компонентов.
+
+### Источник и подход
+- Использованы идеи и структура публичного MIT-проекта [Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios).
+- Это лёгкая адаптация, а не копирование всего шаблона: не переносились 49 агентов, shell hooks, скрипты, тестовые harnesses или engine-specific scaffolding.
+- Существующий проект и его фактический стек сохранены. Не добавлялись runtime dependencies.
+
+### Проверки и ограничения
+- GitHub API подтвердил создание 15 новых файлов в целевой ветке.
+- Это документационно-конфигурационное изменение; Client build и Server checks после него не запускались.
+- Не проверялась загрузка агентов/skills в локальной установке Claude Code пользователя.
+- `main`, Render, production settings, secrets, PR merge и deployment не затрагивались.
